@@ -174,7 +174,7 @@ function renderPerspective(perspective) {
           el("p", { class: "project-domain", text: p.domain }),
         ]),
         el("div", { class: "project-meta" }, [
-          el("span", { class: "status-chip", text: p.status }),
+          el("span", { class: `status-chip${p.statusType === "intern" ? " is-intern" : ""}`, text: p.status }),
           el("span", { class: "project-date", text: p.date }),
         ]),
       ]);
@@ -214,23 +214,32 @@ function renderPerspective(perspective) {
       });
       archBtn.addEventListener("click", () => openArchDialog(p));
 
-      const actions = el("div", { class: "project-actions" }, [
-        archBtn,
-        el("a", {
-          class: "project-link",
-          href: p.liveUrl,
-          target: "_blank",
-          rel: "noopener noreferrer",
-          text: `线上演示：${p.liveUrl.replace("https://", "")}`,
-        }),
-        el("a", {
-          class: "project-link",
-          href: p.repoUrl,
-          target: "_blank",
-          rel: "noopener noreferrer",
-          text: "GitHub 源码",
-        }),
-      ]);
+      const actionNodes = [archBtn];
+      if (p.liveUrl) {
+        actionNodes.push(
+          el("a", {
+            class: "project-link",
+            href: p.liveUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            text: `线上演示：${p.liveUrl.replace("https://", "")}`,
+          })
+        );
+      }
+      if (p.repoUrl) {
+        actionNodes.push(
+          el("a", {
+            class: "project-link",
+            href: p.repoUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            text: "GitHub 源码",
+          })
+        );
+      } else if (p.privateNote) {
+        actionNodes.push(el("span", { class: "project-private-note", text: p.privateNote }));
+      }
+      const actions = el("div", { class: "project-actions" }, actionNodes);
 
       card.append(top, overview, bullets, kpis, stack, actions);
       return card;
@@ -302,21 +311,31 @@ function openArchDialog(project) {
   body.replaceChildren(diagramBox, detailSection);
 
   const foot = document.getElementById("arch-dialog-foot");
-  foot.replaceChildren(
-    el("a", {
-      class: "primary",
-      href: project.liveUrl,
-      target: "_blank",
-      rel: "noopener noreferrer",
-      text: "打开线上运行演示",
-    }),
-    el("a", {
-      href: project.repoUrl,
-      target: "_blank",
-      rel: "noopener noreferrer",
-      text: "访问 GitHub 仓库",
-    })
-  );
+  const footNodes = [];
+  if (project.liveUrl) {
+    footNodes.push(
+      el("a", {
+        class: "primary",
+        href: project.liveUrl,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        text: "打开线上运行演示",
+      })
+    );
+  }
+  if (project.repoUrl) {
+    footNodes.push(
+      el("a", {
+        href: project.repoUrl,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        text: "访问 GitHub 仓库",
+      })
+    );
+  } else if (project.privateNote) {
+    footNodes.push(el("span", { class: "project-private-note", text: project.privateNote }));
+  }
+  foot.replaceChildren(...footNodes);
 
   dialog.showModal();
 }

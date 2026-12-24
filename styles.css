@@ -678,6 +678,12 @@ body {
   font-weight: 600;
 }
 
+.status-chip.is-intern {
+  background: var(--accent-tint);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
 .project-date {
   font-family: var(--font-mono);
   font-size: 0.78rem;
@@ -803,6 +809,11 @@ body {
   color: var(--ink-secondary);
   text-decoration: none;
   border-block-end: 1px solid transparent;
+}
+
+.project-private-note {
+  font-size: 0.8rem;
+  color: var(--ink-tertiary);
 }
 
 .project-link:hover {

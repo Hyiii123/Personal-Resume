@@ -12,9 +12,9 @@ export const RESUME = {
       "backend-ai": "Java 后端微服务、高并发架构与 AI 智能体研发工程师",
     },
     summaryByPerspective: {
-      all: "专注端-边-云一体化工业测控软件与高并发分布式业务系统研发。从零手写 SEMI HSMS/SECS-II、Modbus TCP 与西门子 S7 原生异步协议栈，独立构建 SemiBond-MES 与 PressFit-Master 两套在线运行的工业平台；同时主导智问学伴 Java 微服务与多智能体导学系统性能攻坚，在 2C8G 单机完成纯动态 1,141 QPS 与全站 55 接口亚百毫秒延迟收敛。",
+      all: "专注端-边-云一体化工业测控软件与高并发分布式业务系统研发。从零手写 SEMI HSMS/SECS-II、Modbus TCP 与西门子 S7 原生异步协议栈，独立构建 SemiBond-MES 与 PressFit-Master；主导智问学伴 Java 微服务与多智能体导学系统性能攻坚（纯动态 1,141 QPS / 全站 55 接口亚百毫秒延迟），并具备企业级 OMS 订单售后模块与聚水潭云仓对接实习经验。",
       industrial: "具备半导体先进封装 EAP/CIM 与新能源伺服压装 SCADA/MES 全栈实战经验。脱离第三方黑盒商业库手写 SECS/GEM、Modbus TCP 与西门子 S7 异步驱动，覆盖 50Hz Zero-GC 遥测管线、S7F5 RMS 配方防篡改、FDC 过程包络质检、I-MR SPC、SEMI E10 OEE 与断网 Store-and-Forward 零丢账闭环。",
-      "backend-ai": "具备 Spring Cloud 微服务架构治理、高并发性能调优与 Spring AI 多智能体工程落地经验。主导智问学伴 2C8G 生产集群调优（原始 Token 单飞 L1 + Pub/Sub 令牌驱逐 + 消除 20× N+1 SQL + Nginx 8192 主配置），实现纯动态 200 并发 1,141 QPS、全站 55 接口 <100ms，并集成 EASE-MO 重排与 TraceJSON-v1 可复核哈希审计。",
+      "backend-ai": "具备 Spring Cloud 微服务架构治理、高并发性能调优、企业级 OMS 售后链路实习与 Spring AI 多智能体工程落地经验。主导智问学伴 2C8G 生产集群调优（原始 Token 单飞 L1 + Pub/Sub 令牌驱逐 + 消除 20× N+1 SQL + Nginx 8192 主配置），实现纯动态 200 并发 1,141 QPS 与全站 55 接口 <100ms，并独立承担 OMS 售后单状态机与聚水潭云仓 RocketMQ 协同对接。",
     },
     contacts: [
       { label: "邮箱", value: "待填写@example.com", copyable: true, placeholder: true },
@@ -32,9 +32,9 @@ export const RESUME = {
   },
 
   perspectiveHints: {
-    all: "已按「综合全栈」视角平衡呈现三大核心系统",
+    all: "已按「综合全栈」视角呈现三大在线系统与 OMS 实习经历",
     industrial: "已按「工业软件与 EAP」视角置顶 SemiBond-MES 与 PressFit-Master",
-    "backend-ai": "已按「Java 微服务与 AI」视角置顶智问学伴高并发与多智能体架构",
+    "backend-ai": "已按「Java 微服务与 AI」视角置顶智问学伴与 OMS 订单售后实习项目",
   },
 
   metrics: [
@@ -57,9 +57,9 @@ export const RESUME = {
       perspectives: ["all", "industrial"],
     },
     {
-      label: "自动化单测与线上系统",
-      value: "3 个在线",
-      sub: "PressFit 36/36 xUnit 全通",
+      label: "项目与自动化测试",
+      value: "3 上线 + 1 实习",
+      sub: "PressFit 36/36 · OMS 11 测试类",
       perspectives: ["all", "industrial"],
     },
   ],
@@ -121,7 +121,7 @@ export const RESUME = {
       domain: "半导体先进封装 TCB 热压键合机 EAP 与 Fab-MES 平台",
       date: "2026.12",
       status: "已上线运行",
-      orderByPerspective: { all: 1, industrial: 1, "backend-ai": 2 },
+      orderByPerspective: { all: 1, industrial: 1, "backend-ai": 3 },
       featuredIn: ["all", "industrial"],
       overview:
         "面向 HBM3E / CoWoS / Chiplet 2.5D/3D 先进封装产线，从零手写 SEMI 通信协议栈，打通「TCB 机台 ↔ EAP 集群 ↔ Fab-MES ↔ Vue 3 数字孪生看板」全链路。",
@@ -175,7 +175,7 @@ export const RESUME = {
       domain: "新能源精密伺服压装上位机、3D 数字孪生与车间 SCADA/MES 系统",
       date: "2026.10 – 2026.12",
       status: "已上线运行",
-      orderByPerspective: { all: 2, industrial: 2, "backend-ai": 3 },
+      orderByPerspective: { all: 2, industrial: 2, "backend-ai": 4 },
       featuredIn: ["all", "industrial"],
       overview:
         "面向新能源汽车三电装配产线的端-边-云工业测控平台。基于 Clean Architecture 让同一套核心引擎同时支撑 WPF 桌面上位机、Vue 3 Web SCADA 大屏与 Webots R2025a 3D 动力学工位。",
@@ -276,10 +276,64 @@ export const RESUME = {
         },
       ],
     },
+
+    {
+      id: "oms-aftersale",
+      name: "OMS 订单管理系统 · 订单售后模块",
+      domain: "企业级订单全生命周期管理与聚水潭云仓协同平台（实习项目）",
+      date: "2025.10 – 2025.12",
+      status: "实习项目",
+      statusType: "intern",
+      orderByPerspective: { all: 4, industrial: 4, "backend-ai": 2 },
+      featuredIn: ["all", "backend-ai"],
+      overview:
+        "面向企业级业务的 OMS 订单管理系统，聚焦订单创建、审核、履约、发货、售后、对账等全生命周期管控。实习期间作为后端开发参与订单售后模块研发，打通后台、小程序与聚水潭云仓间的数据协同与状态一致性。",
+      bullets: [
+        {
+          lead: "售后单核心流程与接口幂等",
+          text: "负责售后单核心流程后端接口开发（手工售后创建、小程序售后提交、编辑与审核流转），落实参数校验（<code>@Validated</code> 分组校验）、全局异常处理、<code>Sa-Token</code> 权限控制及接口幂等防重（<code>@RepeatSubmit</code>），并支持 Excel 批量导出与多维分页检索。",
+        },
+        {
+          lead: "状态机与并发一致性控制",
+          text: "基于<strong>状态机模式</strong>维护售后订单状态变更，约束非法越级流转；结合 <code>ReentrantLock</code> 独占锁特性保障并发修改场景下的数据一致性与业务状态准确。",
+        },
+        {
+          lead: "聚水潭云仓实时协同对接",
+          text: "对接 OMS 与<strong>聚水潭云仓管理系统</strong>（跨服务 RPC <code>RemoteWaterService</code> 封装 <code>uploadWaterAfterSale</code> / <code>updateWaterAfterSale</code> 接口），实现售后单数据实时同步；通过 <strong>RocketMQ</strong> 消息队列保障多系统间的异步状态通知与最终一致性。",
+        },
+        {
+          lead: "接口单元测试与联调基线",
+          text: "参与编写并执行售后模块接口单元测试（<code>ruoyi-basic</code> 含 <strong>11 个 <code>TestAfterSale*</code> 测试类</strong>，覆盖新增、移动端提交、编辑、查询、导出、聚水潭上传与更新等核心链路），协同完成接口基线验证与问题闭环。",
+        },
+      ],
+      kpis: [
+        { label: "实习周期", value: "2025.10 – 2025.12" },
+        { label: "核心链路", value: "售后单 + 聚水潭云仓" },
+        { label: "售后测试类", value: "11 个 TestAfterSale*" },
+      ],
+      stack: ["Spring Boot 2.7", "Spring Cloud Alibaba", "MyBatis", "MySQL 8.0", "Redis 6.2", "RocketMQ", "Dubbo RPC", "Sa-Token", "JUnit"],
+      privateNote: "企业实习私有仓库（源代码不对外公开）",
+      archTitle: "OMS 订单售后模块与聚水潭云仓协同架构",
+      archSubtitle: "多端统一接入 · 状态机与独占锁 · RocketMQ 异步最终一致",
+      archDetails: [
+        {
+          lead: "多端接入与幂等防重",
+          text: "同时承载管理后台（<code>/afterSale</code> CRUD 与 Excel 导出）与小程序端（<code>addAfterSale</code> / <code>editAfterSale</code> / <code>queryAfterSale</code>），结合参数分组校验与 <code>@RepeatSubmit</code> 阻止重复下单或重复提交。",
+        },
+        {
+          lead: "状态流转与跨系统协同",
+          text: "售后状态变更经状态机与 <code>ReentrantLock</code> 串行保护，避免并发审核产生脏状态；外部通过 <code>RemoteWaterService</code> 同步聚水潭云仓并配合 RocketMQ 异步通知实现最终一致性。",
+        },
+        {
+          lead: "测试范围说明",
+          text: "基于仓库 <code>ruoyi-basic/src/test</code> 中 11 个售后单测试类（覆盖后台/移动端增改查、导出、聚水潭上传及更新）完成核心接口回归核验。",
+        },
+      ],
+    },
   ],
 
   comparison: {
-    headers: ["工程维度", "SemiBond-MES（半导体 EAP）", "PressFit-Master（伺服上位机）", "智问学伴（微服务与 AI）"],
+    headers: ["工程维度", "SemiBond-MES（半导体 EAP）", "PressFit-Master（伺服上位机）", "智问学伴（微服务与 AI）", "OMS 订单售后（实习）"],
     rows: [
       {
         dim: "通信与协议",
@@ -287,6 +341,7 @@ export const RESUME = {
           "原生 HSMS-SS / SECS-II / GEM，ArrayPool + SystemBytes 全双工配对",
           "Modbus TCP + 西门子 S7 (RFC 1006)，×100 定点缩放 + 1.5s 免锁看门狗",
           "Nginx HTTP/2 + Spring Cloud Gateway + SSE 逐字流式 + Pub/Sub",
+          "RESTful + Dubbo 跨服务 RPC + RocketMQ 异步通知",
         ],
       },
       {
@@ -295,6 +350,7 @@ export const RESUME = {
           "Bulkhead 三机台舱壁 + 32B struct + BoundedChannel(10000)",
           "24B struct + BoundedChannel(20000) + 64点/16ms 微批 60FPS",
           "原始 Token 原子单飞 L1 + Nginx 8192 epoll，纯动态 1,141 QPS",
+          "ReentrantLock 独占锁 + 状态机流转 + @RepeatSubmit 防重",
         ],
       },
       {
@@ -303,14 +359,16 @@ export const RESUME = {
           "PG16 (JSONB+GIN) + Edge SQLite WAL，FIFO Id ASC + RecordGuid 幂等",
           "PG16 (JSONB+GIN) + Edge SQLite WAL，FIFO 20条批量断点补传",
           "MySQL 8 (V34 覆盖索引) + Redis 7 + Caffeine L1 + Qdrant 向量库",
+          "MySQL 8.0 + Redis 6.2 + RocketMQ 跨系统最终一致性",
         ],
       },
       {
-        dim: "核心算法",
+        dim: "核心算法/业务",
         vals: [
           "FDC (做功∫F·dz/刚度/Box穿窗/3σ)、I-MR Cp/Cpk、SEMI E10 OEE",
           "幂律动态走廊、20分箱 Golden 3σ (0.4kN 兜底)、I-MR & OEE 净产值",
           "DRAG-KP4SR + EASE-MO 重排、Kahn DAG、BKT-Forget、Hybrid RAG",
+          "订单售后全流程（手工/小程序/审核）+ 聚水潭云仓实时同步",
         ],
       },
       {
@@ -319,6 +377,7 @@ export const RESUME = {
           "S7F5 SHA-256 验真、FixedTimeEquals、审计 Diff、Prometheus、CI",
           "ISA-18.2 急停双锁、防 SSRF 校验、JWT RBAC、36/36 xUnit 单测",
           "子 JVM 沙箱隔离、IDOR/XSS/SSRF 加固、TraceJSON-v1 哈希链、全站 <100ms",
+          "Sa-Token 权限校验、分组参数校验、11 个 TestAfterSale* 单测类",
         ],
       },
     ],

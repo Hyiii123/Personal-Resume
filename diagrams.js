@@ -114,6 +114,35 @@ export function renderArchitectureSvg(projectId) {
     `;
   }
 
+  if (projectId === "oms-aftersale") {
+    return `
+      <svg viewBox="0 0 740 248" role="img" aria-labelledby="svg-oms-t svg-oms-d" xmlns="http://www.w3.org/2000/svg">
+        <title id="svg-oms-t">OMS 订单售后模块与聚水潭云仓协同架构图</title>
+        <desc id="svg-oms-d">管理后台与小程序提交售后请求，经参数校验与幂等拦截进入 AfterSaleService 状态机与独占锁处理，落盘 MySQL 与 Redis，并通过 Dubbo 与 RocketMQ 与聚水潭云仓保持状态最终一致。</desc>
+        ${box(12, 36, 138, 68, "管理后台 Web", "手工创建 · 审核流转")}
+        ${box(12, 138, 138, 68, "小程序端", "售后提交 · 进度查询")}
+
+        ${box(186, 68, 146, 106, "售后控制层", "Sa-Token · 参数校验\n@RepeatSubmit 幂等", true)}
+
+        ${box(370, 36, 166, 90, "AfterSaleService", "状态机 · ReentrantLock\n异常处理 · 一致性控制", true)}
+        ${box(370, 152, 166, 64, "接口单元测试", "11 个 TestAfterSale*")}
+
+        ${box(576, 18, 152, 60, "MySQL 8.0 + Redis", "主子表 · 幂等缓存")}
+        ${box(576, 96, 152, 60, "RocketMQ", "异步通知 · 最终一致")}
+        ${box(576, 174, 152, 60, "聚水潭云仓", "上传/更新双向同步")}
+
+        ${arrow(150, 70, 186, 104)}
+        ${arrow(150, 172, 186, 138)}
+        ${arrow(332, 112, 370, 81, "校验", 351, 90)}
+        ${arrow(453, 152, 453, 126, "验证", 476, 143)}
+        ${arrow(536, 60, 576, 48)}
+        ${arrow(536, 86, 576, 126, "MQ", 556, 100)}
+        ${arrow(536, 112, 576, 204, "RPC", 552, 168)}
+        ${arrow(652, 156, 652, 174)}
+      </svg>
+    `;
+  }
+
   // zhiwen-xueban
   return `
     <svg viewBox="0 0 740 248" role="img" aria-labelledby="svg-zw-t svg-zw-d" xmlns="http://www.w3.org/2000/svg">
