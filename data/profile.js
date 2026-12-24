@@ -321,27 +321,27 @@ export const PROFILE = {
   timeline: [
     {
       period: "2025.10 – 2025.12",
-      title: "导师横向课题 · 螺蛳粉电商数字化转型",
-      place: "OMS 订单售后中台与聚水潭云仓对接",
+      title: "企业电商中台 · 螺蛳粉数字化转型",
+      place: "导师横向课题 · OMS 订单售后与聚水潭云仓",
       desc: "深入传统特色食品电商真实业务，负责售后核心接口、状态机与幂等防重、聚水潭 RPC 同步与 RocketMQ 最终一致，完成 11 个 TestAfterSale* 测试类基线回归。"
     },
     {
-      period: "2026.09 – 2026.12",
-      title: "智问学伴高并发与多智能体平台",
-      place: "Spring Cloud + Spring AI 全栈上线",
-      desc: "独自打磨 8 个 Java 微服务与 2 个 Python 算法引擎，完成 2C8G 生产压测调优、全站 55 接口亚百毫秒延迟收敛、子 JVM 沙箱与安全加固。"
+      period: "2026.01 – 2026.09",
+      title: "云端 AI 高并发 · 智问学伴架构构建",
+      place: "Spring Cloud + Spring AI 多智能体与检索推荐",
+      desc: "由微服务底座扩展为 8 个 Java 服务与 2 个 Python 算法引擎，打通 Kahn DAG 编排、Hybrid RAG、EASE-MO 重排、子 JVM 沙箱与安全加固，并沉淀全链路压测基线。"
     },
     {
-      period: "2026.10 – 2026.12",
-      title: "PressFit-Master 伺服压装上位机与 MES",
-      place: "工业协议驱动 + 3D 动力学数字孪生",
-      desc: "转向工业软件领域，手写 Modbus TCP / 西门子 S7 异步驱动与免锁看门狗，打通 WPF、Web SCADA 与 Webots R2025a，完成软著草稿与 36/36 xUnit 单测。"
+      period: "2026.10 – 2026.11",
+      title: "工业上位机 · PressFit-Master 伺服压装",
+      place: "Modbus TCP / 西门子 S7 驱动与 3D 数字孪生",
+      desc: "切入工业软件领域，手写原生异步 PLC 协议驱动与 1.5s 免锁看门狗，打通 WPF、Web SCADA 与 Webots R2025a，完成软著草稿与 36/36 xUnit 单元测试。"
     },
     {
       period: "2026.12",
-      title: "SemiBond-MES 半导体封装 EAP 与 MES",
-      place: "原生 HSMS/SECS-II 协议栈上线",
-      desc: "进一步深入半导体先进封装 CIM 场景，手写 SEMI E37/E5/E30 全双工协议栈，落地 Bulkhead 三机台舱壁、RMS SHA-256 防篡改、FDC 质检与 Prometheus 监控。"
+      title: "半导体 EAP · SemiBond-MES 与全站调优收官",
+      place: "原生 HSMS/SECS-II 协议栈 + 2C8G 性能攻坚",
+      desc: "手写 SEMI E37/E5/E30 全双工协议栈，落地三机台 Bulkhead 舱壁、RMS SHA-256 防篡改与 FDC/SPC 质检；同期将智问学伴 2C8G 压至 1,141 QPS、55/55 接口亚百毫秒。"
     }
   ],
 

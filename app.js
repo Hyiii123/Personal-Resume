@@ -1,4 +1,4 @@
-import { PROFILE } from "./data/profile.js?v=9";
+import { PROFILE } from "./data/profile.js?v=10";
 import { renderArchitectureSvg } from "./diagrams.js?v=9";
 import { mountTelemetryCanvas } from "./telemetry.js?v=9";
 import {
