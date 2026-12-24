@@ -559,7 +559,9 @@ function renderShowcase() {
         ]),
       ]);
 
-      plate.append(stage, body, buildSandboxBar(p));
+      plate.append(stage, body);
+      const sandbox = buildSandboxBar(p);
+      if (sandbox) plate.append(sandbox);
       requestAnimationFrame(() => {
         if (plate.isConnected) mountMode("curve");
       });
@@ -579,16 +581,19 @@ function openProjectDialog(project) {
   const modalDiagram = el("div", { class: "modal-diagram", html: renderArchitectureSvg(project.id, "modal") });
   wireSvgHoverFocus(modalDiagram);
 
+  const sandboxBar = buildSandboxBar(project);
   document.getElementById("project-dialog-body").replaceChildren(
-    modalDiagram,
-    buildSandboxBar(project),
-    el(
-      "div",
-      { class: "deep-points" },
-      project.deepDivePoints.map((pt) =>
-        el("section", { class: "deep-point" }, [el("h3", { text: pt.title }), el("p", { text: pt.detail })])
-      )
-    )
+    ...[
+      modalDiagram,
+      sandboxBar,
+      el(
+        "div",
+        { class: "deep-points" },
+        project.deepDivePoints.map((pt) =>
+          el("section", { class: "deep-point" }, [el("h3", { text: pt.title }), el("p", { text: pt.detail })])
+        )
+      ),
+    ].filter(Boolean)
   );
 
   const foot = [];
