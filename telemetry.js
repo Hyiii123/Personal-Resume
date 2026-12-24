@@ -161,7 +161,7 @@ function drawSemibond(ctx, w, h, phase, hoverX, pal) {
   });
   ctx.textAlign = "left";
   ctx.fillStyle = pal.signal;
-  ctx.fillText("BOX WINDOW", bx1 + 6, pad.t + ph * 0.06 + 12);
+  ctx.fillText("BOX WINDOW", bx1 + 2, pad.t + ph * 0.06 - 5);
   ctx.fillStyle = pal.muted;
   ctx.fillText("Force (N) · Golden ±3σ", pad.l, 17);
   ctx.textAlign = "right";
@@ -282,11 +282,13 @@ function drawPressfit(ctx, w, h, phase, hoverX, pal) {
   ctx.textAlign = "right";
   ctx.fillStyle = pal.signal;
   ctx.fillText("OK WINDOW", w - pad.r, 17);
+  ctx.textAlign = "center";
   ctx.fillStyle = pal.soft;
-  ctx.fillText("60FPS · 24B struct", w - pad.r, h - 10);
+  ctx.fillText("60FPS · 24B struct", pad.l + pw * 0.5, h - 10);
   ctx.textAlign = "left";
   ctx.fillText("0 mm", pad.l, h - 10);
-  ctx.fillText("42 mm", pad.l + pw - 34, h - 10);
+  ctx.textAlign = "right";
+  ctx.fillText("42 mm", w - pad.r, h - 10);
 
   if (hoverX !== null && hoverX >= pad.l && hoverX <= w - pad.r) {
     const p = (hoverX - pad.l) / pw;

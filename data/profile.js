@@ -27,7 +27,7 @@ export const PROFILE = {
     { label: "单机高并发吞吐", value: "1,141 QPS", sub: "2C8G 纯动态 200 并发（+152.7%）" },
     { label: "全站接口响应延迟", value: "5.5 ms", sub: "服务端 P50 中位数 / 公网 53 接口 <100ms" },
     { label: "工业实时采控管线", value: "50 Hz", sub: "Zero-GC 值类型 + 原生异步协议栈" },
-    { label: "可核验工程交付", value: "3 + 1", sub: "3 套自研上线 · 1 段 OMS 实习（36/36 单测）" },
+    { label: "可核验工程交付", value: "3 + 1", sub: "3 套上线 · 1 段实习 · 36/36 单测" },
   ],
 
   about: {

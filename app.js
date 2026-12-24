@@ -1,6 +1,6 @@
-import { PROFILE } from "./data/profile.js";
-import { renderArchitectureSvg } from "./diagrams.js";
-import { mountTelemetryCanvas } from "./telemetry.js";
+import { PROFILE } from "./data/profile.js?v=4";
+import { renderArchitectureSvg } from "./diagrams.js?v=4";
+import { mountTelemetryCanvas } from "./telemetry.js?v=4";
 
 let activeHeroId = PROFILE.projects[0].id;
 let activeFilter = "all";
