@@ -1,6 +1,6 @@
-import { PROFILE } from "./data/profile.js?v=6";
-import { renderArchitectureSvg } from "./diagrams.js?v=6";
-import { mountTelemetryCanvas } from "./telemetry.js?v=6";
+import { PROFILE } from "./data/profile.js?v=8";
+import { renderArchitectureSvg } from "./diagrams.js?v=8";
+import { mountTelemetryCanvas } from "./telemetry.js?v=8";
 import {
   initOpticalTilt,
   initMagneticButtons,
@@ -8,7 +8,7 @@ import {
   initMetricCounters,
   initScrollReveals,
   initAmbientLight,
-} from "./motion.js?v=6";
+} from "./motion.js?v=8";
 
 let navPill = null;
 let consolePill = null;
@@ -424,7 +424,7 @@ function applyFilter(filterId) {
     b.setAttribute("aria-pressed", String(b.dataset.filter === filterId));
   });
   filterPill?.update();
-  withViewTransition(() => renderShowcase());
+  renderShowcase();
 }
 
 function clearPlateControllers() {
@@ -466,7 +466,10 @@ function renderShowcase() {
           });
           visualSlot.replaceChildren(canvas);
           if (canvas.isConnected) {
-            plateControllers.set(p.id, mountTelemetryCanvas(canvas, p.id, { paused: heroPaused }));
+            plateControllers.set(
+              p.id,
+              mountTelemetryCanvas(canvas, p.id, { paused: heroPaused, hoverOnly: true })
+            );
           }
         } else {
           const wrap = el("div", {
@@ -494,13 +497,13 @@ function renderShowcase() {
         if (currentMode === "curve") return;
         curveBtn.setAttribute("aria-pressed", "true");
         archBtn.setAttribute("aria-pressed", "false");
-        withViewTransition(() => mountMode("curve"));
+        mountMode("curve");
       });
       archBtn.addEventListener("click", () => {
         if (currentMode === "arch") return;
         curveBtn.setAttribute("aria-pressed", "false");
         archBtn.setAttribute("aria-pressed", "true");
-        withViewTransition(() => mountMode("arch"));
+        mountMode("arch");
       });
 
       const badge = el("span", { class: `kind-chip${p.isLive ? "" : " is-intern"}` }, [

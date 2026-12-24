@@ -249,30 +249,8 @@ export function initScrollReveals() {
 }
 
 /**
- * 6. 鼠标微光追踪（全站背景 + 卡片镜面高光）
+ * 6. 轻量静态光学层（已移除全屏 :root CSS 变量 pointermove 失效与多卡片重绘，保证 60/120FPS 零卡顿）
  */
 export function initAmbientLight() {
-  if (REDUCED || !FINE_POINTER) return;
-  let raf = 0;
-  let nx = 72;
-  let ny = 24;
-  window.addEventListener("pointermove", (e) => {
-    nx = (e.clientX / window.innerWidth) * 100;
-    ny = (e.clientY / window.innerHeight) * 100;
-    if (!raf) {
-      raf = requestAnimationFrame(() => {
-        document.documentElement.style.setProperty("--spot-x", `${nx.toFixed(1)}%`);
-        document.documentElement.style.setProperty("--spot-y", `${ny.toFixed(1)}%`);
-        raf = 0;
-      });
-    }
-  }, { passive: true });
-
-  document.addEventListener("pointermove", (e) => {
-    const card = e.target.closest?.(".bento-tile, .plate, .cap-card, .tl-card");
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty("--card-x", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-    card.style.setProperty("--card-y", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
-  }, { passive: true });
+  // Static GPU-composited radial atmosphere lives purely in CSS now.
 }

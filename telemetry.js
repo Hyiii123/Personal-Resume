@@ -483,24 +483,35 @@ const RENDERERS = {
 };
 
 /**
- * 挂载单个实时工程曲线画布，返回控制器 { destroy, setPaused, setProject }
+ * 挂载单个工程曲线画布，内置：
+ * - IntersectionObserver 可见性门控（离屏 0 FPS / 0 CPU）
+ * - visibilitychange 后台标签暂停
+ * - 30fps 节流 & DPR 上限 1.5（锐利且省 GPU）
+ * - animateOnHover 模式：下方展板默认展示清晰完整帧，悬停时实时演进
  */
 export function mountTelemetryCanvas(canvas, initialProjectId, options = {}) {
   const ctx = canvas.getContext("2d");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hoverOnly = Boolean(options.hoverOnly);
   let projectId = initialProjectId;
   let paused = options.paused ?? reduced;
-  let phase = reduced ? 1 : 0.72;
+  let isVisible = true;
+  let isHovered = false;
+  let phase = hoverOnly || reduced ? 1 : 0.72;
   let hoverX = null;
   let rafId = 0;
   let lastTs = 0;
+  let lastDraw = 0;
   let destroyed = false;
+
+  const shouldAnimate = () =>
+    !destroyed && !paused && !reduced && isVisible && !document.hidden && (!hoverOnly || isHovered);
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(260, Math.round(rect.width || 520));
     const h = Math.max(190, Math.round(rect.height || 236));
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -510,7 +521,7 @@ export function mountTelemetryCanvas(canvas, initialProjectId, options = {}) {
   let size = resize();
 
   const drawFrame = () => {
-    const pal = readPalette(canvas);
+    const pal = readPalette();
     ctx.clearRect(0, 0, size.w, size.h);
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, size.w, size.h);
@@ -519,77 +530,114 @@ export function mountTelemetryCanvas(canvas, initialProjectId, options = {}) {
   };
 
   const loop = (ts) => {
-    if (destroyed) return;
-    if (!lastTs) lastTs = ts;
-    const dt = Math.min(0.05, (ts - lastTs) / 1000);
-    lastTs = ts;
-    if (!paused) {
+    rafId = 0;
+    if (!shouldAnimate()) {
+      lastTs = 0;
+      return;
+    }
+    // 30fps cap — smooth for slow oscilloscope sweeps, half the GPU cost
+    if (ts - lastDraw >= 32) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.08, (ts - lastTs) / 1000);
+      lastTs = ts;
+      lastDraw = ts;
       const speed = projectId === "zhiwen-xueban" ? 0.34 : 0.22;
       phase = (phase + dt * speed) % 1;
-      if (projectId === "zhiwen-xueban" && phase > 0.92) {
-        phase = Math.min(1, phase);
-      }
+      drawFrame();
     }
-    drawFrame();
-    if (!paused) {
-      rafId = requestAnimationFrame(loop);
-    } else {
+    rafId = requestAnimationFrame(loop);
+  };
+
+  const syncLoop = () => {
+    if (shouldAnimate()) {
+      if (!rafId) {
+        lastTs = 0;
+        rafId = requestAnimationFrame(loop);
+      }
+    } else if (rafId) {
+      cancelAnimationFrame(rafId);
       rafId = 0;
+      lastTs = 0;
     }
   };
 
+  let hoverRaf = 0;
   const onMove = (e) => {
     const r = canvas.getBoundingClientRect();
     hoverX = e.clientX - r.left;
-    if (paused) drawFrame();
+    if (!shouldAnimate() && !hoverRaf) {
+      hoverRaf = requestAnimationFrame(() => {
+        hoverRaf = 0;
+        if (!destroyed) drawFrame();
+      });
+    }
+  };
+  const onEnter = () => {
+    isHovered = true;
+    if (hoverOnly && !paused && !reduced) {
+      phase = 0.08;
+      syncLoop();
+    }
   };
   const onLeave = () => {
+    isHovered = false;
     hoverX = null;
-    if (paused) drawFrame();
+    if (hoverOnly) {
+      phase = 1;
+      syncLoop();
+      drawFrame();
+    } else if (!shouldAnimate()) {
+      drawFrame();
+    }
   };
+  const onVisChange = () => syncLoop();
+
   const ro = new ResizeObserver(() => {
     size = resize();
     drawFrame();
   });
+  const io = new IntersectionObserver(
+    (entries) => {
+      isVisible = Boolean(entries[0]?.isIntersecting);
+      syncLoop();
+    },
+    { threshold: 0.05 }
+  );
 
   ro.observe(canvas);
-  canvas.addEventListener("pointermove", onMove);
-  canvas.addEventListener("pointerleave", onLeave);
+  io.observe(canvas);
+  canvas.addEventListener("pointermove", onMove, { passive: true });
+  canvas.addEventListener("pointerenter", onEnter, { passive: true });
+  canvas.addEventListener("pointerleave", onLeave, { passive: true });
+  document.addEventListener("visibilitychange", onVisChange);
 
   drawFrame();
-  if (!paused) rafId = requestAnimationFrame(loop);
+  syncLoop();
 
   return {
     setProject(nextId) {
       projectId = nextId;
-      phase = paused ? 1 : 0.12;
+      phase = paused || reduced || hoverOnly ? 1 : 0.14;
       drawFrame();
-      if (!paused && !rafId) {
-        lastTs = 0;
-        rafId = requestAnimationFrame(loop);
-      }
+      syncLoop();
     },
     setPaused(nextPaused) {
       paused = nextPaused;
-      if (paused) {
-        if (rafId) {
-          cancelAnimationFrame(rafId);
-          rafId = 0;
-        }
-        if (phase < 0.85) phase = 1;
-        drawFrame();
-      } else {
-        lastTs = 0;
-        if (!rafId) rafId = requestAnimationFrame(loop);
-      }
+      if (paused && phase < 0.85) phase = 1;
+      syncLoop();
+      drawFrame();
     },
     redraw: drawFrame,
     destroy() {
       destroyed = true;
       if (rafId) cancelAnimationFrame(rafId);
+      if (hoverRaf) cancelAnimationFrame(hoverRaf);
       ro.disconnect();
+      io.disconnect();
       canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerenter", onEnter);
       canvas.removeEventListener("pointerleave", onLeave);
+      document.removeEventListener("visibilitychange", onVisChange);
     },
   };
 }

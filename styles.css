@@ -179,49 +179,11 @@ body {
 
 .ambient-glow {
   position: absolute;
-  inset: -15%;
+  inset: 0;
   background:
-    radial-gradient(680px circle at var(--spot-x) var(--spot-y), light-dark(rgb(18 74 176 / 0.085), rgb(90 168 255 / 0.16)), transparent 60%),
-    radial-gradient(480px circle at 18% 12%, light-dark(rgb(11 126 88 / 0.05), rgb(54 211 153 / 0.07)), transparent 65%);
-}
-
-/* Slow drifting sapphire/emerald optical orbs (GPU transform only) */
-.ambient-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(88px);
-  will-change: transform;
-  opacity: light-dark(0.22, 0.24);
-}
-
-.orb-a {
-  inline-size: 460px;
-  block-size: 460px;
-  inset-block-start: -120px;
-  inset-inline-end: 6%;
-  background: radial-gradient(circle, var(--accent) 0%, transparent 72%);
-}
-
-.orb-b {
-  inline-size: 380px;
-  block-size: 380px;
-  inset-block-start: 38%;
-  inset-inline-start: -110px;
-  background: radial-gradient(circle, var(--signal) 0%, transparent 72%);
-  opacity: light-dark(0.12, 0.14);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes orb-drift-a {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(-60px, 44px, 0) scale(1.08); }
-  }
-  @keyframes orb-drift-b {
-    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-    50% { transform: translate3d(52px, -36px, 0) scale(1.06); }
-  }
-  .orb-a { animation: orb-drift-a 20s ease-in-out infinite; }
-  .orb-b { animation: orb-drift-b 24s ease-in-out infinite; }
+    radial-gradient(680px circle at 80% 10%, light-dark(rgb(18 74 176 / 0.1), rgb(90 168 255 / 0.19)), transparent 68%),
+    radial-gradient(560px circle at 10% 38%, light-dark(rgb(11 126 88 / 0.06), rgb(54 211 153 / 0.1)), transparent 70%),
+    radial-gradient(520px circle at 68% 82%, light-dark(rgb(18 74 176 / 0.06), rgb(90 168 255 / 0.08)), transparent 70%);
 }
 
 .container {
@@ -252,12 +214,12 @@ body {
   padding: 6px 8px 6px 10px;
   inline-size: min(920px, 100%);
   border-radius: 999px;
-  background: var(--glass);
-  backdrop-filter: blur(18px) saturate(140%);
+  background: light-dark(rgb(255 255 255 / 0.9), rgb(14 23 38 / 0.86));
+  backdrop-filter: blur(8px);
   border: 1px solid var(--line-strong);
   box-shadow:
     inset 0 1px 0 var(--specular),
-    0 12px 36px light-dark(rgb(12 21 36 / 0.08), rgb(0 0 0 / 0.36));
+    0 10px 28px light-dark(rgb(12 21 36 / 0.08), rgb(0 0 0 / 0.34));
 }
 
 .brand {
@@ -326,11 +288,10 @@ body {
   background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent-line);
   transition:
-    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-    inline-size 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    block-size 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease;
-  will-change: transform, inline-size;
+    transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    inline-size 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    block-size 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.18s ease;
 }
 
 .glide-pill-solid {
@@ -504,20 +465,7 @@ kbd {
     animation: hero-settle 0.62s cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
   }
   .instrument-panel {
-    animation: hero-settle 0.82s cubic-bezier(0.16, 1, 0.3, 1) 0.16s backwards;
-  }
-
-  /* Continuous scroll-linked hero recession for cinematic depth (leaves .instrument-panel free for 3D spring tilt) */
-  @supports ((animation-timeline: view()) and (animation-range: exit)) {
-    @keyframes hero-recede {
-      from { transform: translateY(0) scale(1); opacity: 1; }
-      to { transform: translateY(-28px) scale(0.97); opacity: 0.42; }
-    }
-    .hero-copy {
-      animation: hero-recede auto linear forwards;
-      animation-timeline: view();
-      animation-range: exit 0% exit 95%;
-    }
+    animation: hero-settle 0.72s cubic-bezier(0.16, 1, 0.3, 1) 0.14s backwards;
   }
 }
 
@@ -587,13 +535,6 @@ kbd {
   background: var(--accent-soft);
 }
 
-.btn-primary,
-.btn-glass,
-.nav-cta,
-.cred-btn {
-  will-change: transform;
-}
-
 .btn-primary:active,
 .btn-glass:active,
 .nav-cta:active,
@@ -608,38 +549,17 @@ kbd {
   border: 1px solid var(--line-strong);
   box-shadow:
     inset 0 1px 0 var(--specular),
-    0 24px 64px light-dark(rgb(12 21 36 / 0.1), rgb(0 0 0 / 0.48));
+    0 20px 52px light-dark(rgb(12 21 36 / 0.1), rgb(0 0 0 / 0.44));
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transform-style: preserve-3d;
+  transition: border-color 0.2s ease;
 }
 
-.instrument-panel::after,
-.bento-tile::after,
-.plate::after,
-.cap-card::after,
-.tl-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(
-    420px circle at var(--card-x, 50%) var(--card-y, 0%),
-    light-dark(rgb(18 74 176 / 0.045), rgb(132 190 255 / 0.085)),
-    transparent 55%
-  );
-  opacity: 0;
-  transition: opacity 0.28s ease;
-}
-
-.instrument-panel:hover::after,
-.bento-tile:hover::after,
-.plate:hover::after,
-.cap-card:hover::after,
-.tl-card:hover::after {
-  opacity: 1;
+.instrument-panel:hover,
+.bento-tile:hover,
+.plate:hover {
+  border-color: var(--accent-line);
 }
 
 .instrument-head {
@@ -901,10 +821,12 @@ kbd {
   border: 1px solid var(--line-strong);
   box-shadow:
     inset 0 1px 0 var(--specular),
-    0 20px 48px light-dark(rgb(12 21 36 / 0.06), rgb(0 0 0 / 0.3));
+    0 16px 40px light-dark(rgb(12 21 36 / 0.06), rgb(0 0 0 / 0.28));
   overflow: hidden;
   scroll-margin-top: 96px;
-  view-transition-class: plate-card;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+  transition: border-color 0.2s ease;
 }
 
 .plate-stage {
@@ -1650,16 +1572,14 @@ dialog.modal[open]:where(:not([data-closing])) {
 
 dialog.modal::backdrop {
   background-color: rgb(4 9 18 / 0);
-  backdrop-filter: blur(0);
   transition-property: background-color, display, overlay;
-  transition-duration: 0.22s;
+  transition-duration: 0.2s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
 
 dialog.modal[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgb(4 9 18 / 0.65);
-  backdrop-filter: blur(6px);
+  background-color: rgb(4 9 18 / 0.72);
   @starting-style { background-color: rgb(4 9 18 / 0); }
 }
 
