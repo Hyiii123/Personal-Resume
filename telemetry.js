@@ -63,6 +63,30 @@ function drawGrid(ctx, w, h, pad, pal, rows = 4, cols = 6) {
   ctx.stroke();
 }
 
+// Precompute static waveform lookup tables once (Float32Array, zero per-frame trig)
+const SAMPLE_N = 120;
+const SEMIBOND_FORCE = new Float32Array(SAMPLE_N + 1);
+const SEMIBOND_TEMP = new Float32Array(SAMPLE_N + 1);
+for (let i = 0; i <= SAMPLE_N; i++) {
+  const u = i / SAMPLE_N;
+  SEMIBOND_FORCE[i] =
+    u < 0.14
+      ? 0.08 + (u / 0.14) * 0.12
+      : u < 0.28
+        ? 0.2 + ((u - 0.14) / 0.14) * 0.62
+        : u < 0.72
+          ? 0.82 + Math.sin(u * 38) * 0.015 + Math.cos(u * 17) * 0.008
+          : u < 0.86
+            ? 0.82 - ((u - 0.72) / 0.14) * 0.68
+            : 0.14 - ((u - 0.86) / 0.14) * 0.06;
+  SEMIBOND_TEMP[i] =
+    u < 0.22
+      ? 0.22 + (u / 0.22) * 0.68
+      : u < 0.74
+        ? 0.9 + Math.sin(u * 22) * 0.009
+        : 0.9 - ((u - 0.74) / 0.26) * 0.52;
+}
+
 function drawSemibond(ctx, w, h, phase, hoverX, pal) {
   const pad = { l: 44, r: 18, t: 30, b: 30 };
   const pw = w - pad.l - pad.r;
@@ -70,32 +94,21 @@ function drawSemibond(ctx, w, h, phase, hoverX, pal) {
   drawGrid(ctx, w, h, pad, pal, 4, 6);
 
   const N = 120;
-  const forceCurve = (u) => {
-    if (u < 0.14) return 0.08 + (u / 0.14) * 0.12;
-    if (u < 0.28) return 0.2 + ((u - 0.14) / 0.14) * 0.62;
-    if (u < 0.72) return 0.82 + Math.sin(u * 38) * 0.015 + Math.cos(u * 17) * 0.008;
-    if (u < 0.86) return 0.82 - ((u - 0.72) / 0.14) * 0.68;
-    return 0.14 - ((u - 0.86) / 0.14) * 0.06;
-  };
-  const tempCurve = (u) => {
-    if (u < 0.22) return 0.22 + (u / 0.22) * 0.68;
-    if (u < 0.74) return 0.9 + Math.sin(u * 22) * 0.009;
-    return 0.9 - ((u - 0.74) / 0.26) * 0.52;
-  };
+  // Precomputed once on module load — zero Math.sin/cos churn per frame
+  const fPts = SEMIBOND_FORCE;
+  const tPts = SEMIBOND_TEMP;
 
   // Golden ±3σ envelope band
   ctx.fillStyle = pal.accentFill;
   ctx.beginPath();
   for (let i = 0; i <= N; i++) {
-    const u = i / N;
-    const x = pad.l + u * pw;
-    const y = pad.t + (1 - Math.min(1, forceCurve(u) + 0.065)) * ph;
+    const x = pad.l + (i / N) * pw;
+    const y = pad.t + (1 - Math.min(1, fPts[i] + 0.065)) * ph;
     i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   }
   for (let i = N; i >= 0; i--) {
-    const u = i / N;
-    const x = pad.l + u * pw;
-    const y = pad.t + (1 - Math.max(0, forceCurve(u) - 0.065)) * ph;
+    const x = pad.l + (i / N) * pw;
+    const y = pad.t + (1 - Math.max(0, fPts[i] - 0.065)) * ph;
     ctx.lineTo(x, y);
   }
   ctx.closePath();
@@ -117,9 +130,8 @@ function drawSemibond(ctx, w, h, phase, hoverX, pal) {
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   for (let i = 0; i <= N; i++) {
-    const u = i / N;
-    const x = pad.l + u * pw;
-    const y = pad.t + (1 - tempCurve(u)) * ph;
+    const x = pad.l + (i / N) * pw;
+    const y = pad.t + (1 - tPts[i]) * ph;
     i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   }
   ctx.stroke();
@@ -131,17 +143,15 @@ function drawSemibond(ctx, w, h, phase, hoverX, pal) {
   ctx.lineWidth = 2.2;
   ctx.beginPath();
   for (let i = 0; i <= limit; i++) {
-    const u = i / N;
-    const x = pad.l + u * pw;
-    const y = pad.t + (1 - forceCurve(u)) * ph;
+    const x = pad.l + (i / N) * pw;
+    const y = pad.t + (1 - fPts[i]) * ph;
     i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
   }
   ctx.stroke();
 
   // Active head marker
-  const hu = limit / N;
-  const hx = pad.l + hu * pw;
-  const hy = pad.t + (1 - forceCurve(hu)) * ph;
+  const hx = pad.l + (limit / N) * pw;
+  const hy = pad.t + (1 - fPts[limit]) * ph;
   ctx.fillStyle = pal.accent;
   ctx.beginPath();
   ctx.arc(hx, hy, 4, 0, Math.PI * 2);
@@ -178,8 +188,9 @@ function drawSemibond(ctx, w, h, phase, hoverX, pal) {
   // Interactive hover crosshair
   if (hoverX !== null && hoverX >= pad.l && hoverX <= w - pad.r) {
     const u = (hoverX - pad.l) / pw;
-    const fVal = (forceCurve(u) * 180).toFixed(1);
-    const tVal = (120 + tempCurve(u) * 200).toFixed(0);
+    const idx = Math.min(N, Math.max(0, Math.round(u * N)));
+    const fVal = (fPts[idx] * 180).toFixed(1);
+    const tVal = (120 + tPts[idx] * 200).toFixed(0);
     ctx.strokeStyle = pal.muted;
     ctx.globalAlpha = 0.5;
     ctx.setLineDash([3, 3]);
@@ -521,9 +532,9 @@ export function mountTelemetryCanvas(canvas, initialProjectId, options = {}) {
   };
 
   let size = resize();
+  let pal = readPalette();
 
   const drawFrame = () => {
-    const pal = readPalette();
     ctx.clearRect(0, 0, size.w, size.h);
     ctx.fillStyle = pal.bg;
     ctx.fillRect(0, 0, size.w, size.h);
@@ -629,7 +640,10 @@ export function mountTelemetryCanvas(canvas, initialProjectId, options = {}) {
       syncLoop();
       drawFrame();
     },
-    redraw: drawFrame,
+    redraw() {
+      pal = readPalette();
+      drawFrame();
+    },
     destroy() {
       destroyed = true;
       if (rafId) cancelAnimationFrame(rafId);

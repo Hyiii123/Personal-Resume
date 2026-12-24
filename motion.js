@@ -126,14 +126,14 @@ export function createSlidingPill(container, itemSelector, activeSelector, pillC
     const y = aRect.top - cRect.top + container.scrollTop;
 
     if (instant || !hasPlaced || REDUCED) {
-      const prev = pill.style.transition;
       pill.style.transition = "none";
       pill.style.inlineSize = `${aRect.width.toFixed(1)}px`;
       pill.style.blockSize = `${aRect.height.toFixed(1)}px`;
       pill.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       pill.style.opacity = "1";
-      pill.getBoundingClientRect();
-      pill.style.transition = prev;
+      requestAnimationFrame(() => {
+        pill.style.transition = "";
+      });
       hasPlaced = true;
     } else {
       pill.style.inlineSize = `${aRect.width.toFixed(1)}px`;
@@ -146,7 +146,6 @@ export function createSlidingPill(container, itemSelector, activeSelector, pillC
   const ro = new ResizeObserver(() => update(true));
   ro.observe(container);
   requestAnimationFrame(() => update(true));
-  setTimeout(() => update(true), 220);
 
   return { update, destroy: () => ro.disconnect() };
 }

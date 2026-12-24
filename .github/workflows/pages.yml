@@ -23,12 +23,48 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build single-request minified HTML bundle
+        run: |
+          mkdir -p _site
+          cp .nojekyll _site/.nojekyll
+          npx --yes esbuild@0.24.2 app.js --bundle --minify --format=esm --target=es2020 --outfile=_site/bundle.js
+          npx --yes esbuild@0.24.2 styles.css --minify --outfile=_site/bundle.css
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          css = Path("_site/bundle.css").read_text(encoding="utf-8")
+          js = Path("_site/bundle.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
+
+          html = re.sub(r'\s*<link rel="modulepreload"[^>]+>', "", html)
+          html = html.replace('<link rel="stylesheet" href="./styles.css">', f"<style>{css}</style>")
+          html = html.replace('<script type="module" src="./app.js"></script>', f'<script type="module">{js}</script>')
+
+          assert '<link rel="stylesheet" href="./styles.css">' not in html
+          assert '<script type="module" src="./app.js"></script>' not in html
+
+          out = Path("_site/index.html")
+          out.write_text(html, encoding="utf-8")
+          Path("_site/bundle.js").unlink()
+          Path("_site/bundle.css").unlink()
+          print(f"Built single-file _site/index.html: {out.stat().st_size} bytes")
+          PY
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
+
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "."
+          path: "_site"
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

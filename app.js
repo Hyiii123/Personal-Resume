@@ -1,6 +1,6 @@
-import { PROFILE } from "./data/profile.js?v=11";
-import { renderArchitectureSvg } from "./diagrams.js?v=11";
-import { mountTelemetryCanvas } from "./telemetry.js?v=11";
+import { PROFILE } from "./data/profile.js";
+import { renderArchitectureSvg } from "./diagrams.js";
+import { mountTelemetryCanvas } from "./telemetry.js";
 import {
   initOpticalTilt,
   initMagneticButtons,
@@ -8,7 +8,7 @@ import {
   initMetricCounters,
   initScrollReveals,
   initAmbientLight,
-} from "./motion.js?v=11";
+} from "./motion.js";
 
 let navPill = null;
 let consolePill = null;
@@ -595,9 +595,17 @@ function renderShowcase() {
       plate.append(stage, body);
       const sandbox = buildSandboxBar(p);
       if (sandbox) plate.append(sandbox);
-      requestAnimationFrame(() => {
-        if (plate.isConnected) mountMode("curve");
-      });
+      // Lazy-mount canvas only when the plate approaches the viewport
+      const plateIo = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting) {
+            plateIo.disconnect();
+            if (plate.isConnected) mountMode("curve");
+          }
+        },
+        { rootMargin: "240px 0px" }
+      );
+      plateIo.observe(plate);
       return plate;
     })
   );
