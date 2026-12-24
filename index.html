@@ -12,148 +12,187 @@
       }
     } catch (_) {}
   </script>
-  <meta name="description" content="梁远文 — 综合全栈与工业软件研发工程师个人简历：聚焦半导体 EAP/Fab-MES（SemiBond-MES）、精密伺服压装上位机（PressFit-Master）、高并发 Java 微服务 / AI 智能体平台（智问学伴）与企业级 OMS 订单售后实习项目。">
-  <title>梁远文 | 全栈与工业软件研发工程师简历</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231D4ED8'/%3E%3Ctext x='16' y='21.5' font-family='sans-serif' font-size='15' font-weight='700' text-anchor='middle' fill='%23FFFFFF'%3E%E6%A2%81%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="梁远文个人主页与工程作品集：专注工业软件上位机（SemiBond-MES、PressFit-Master）、高并发微服务与多智能体平台（智问学伴）以及企业级 OMS 订单售后系统研发。">
+  <title>梁远文 | 工程作品集与个人主页</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F52BA'/%3E%3Ctext x='16' y='21.5' font-family='sans-serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23FFFFFF'%3E%E6%A2%81%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <a href="#resume-top" class="skip-link visually-hidden">跳转到简历正文</a>
+  <a href="#main-content" class="skip-link visually-hidden">跳转到主要内容</a>
 
-  <header class="toolbar no-print">
-    <div class="toolbar-inner">
-      <div class="toolbar-brand">
-        <span class="monogram" aria-hidden="true">LY</span>
-        <span class="toolbar-name">梁远文</span>
-      </div>
+  <div class="header-sticky-sentinel">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href="#top" class="brand" aria-label="梁远文 回到顶部">
+          <span class="brand-mark" aria-hidden="true">LY</span>
+          <span class="brand-name">梁远文</span>
+        </a>
 
-      <nav class="perspective-nav" aria-label="简历阅读视角">
-        <div class="tablist" focusgroup="tablist nomemory" aria-label="按岗位方向切换重点">
-          <button type="button" id="tab-all" data-perspective="all" aria-selected="true" focusgroupstart>综合全栈</button>
-          <button type="button" id="tab-industrial" data-perspective="industrial" aria-selected="false">工业软件与 EAP</button>
-          <button type="button" id="tab-backend-ai" data-perspective="backend-ai" aria-selected="false">Java 微服务与 AI</button>
-        </div>
-      </nav>
+        <nav class="site-nav" aria-label="页面导航">
+          <a href="#about">关于我</a>
+          <a href="#work">代表作品</a>
+          <a href="#journey">研发轨迹</a>
+          <a href="#capabilities">技术全景</a>
+        </nav>
 
-      <div class="toolbar-actions">
-        <button type="button" class="btn-secondary" id="print-btn" aria-label="导出或打印 A4 PDF 简历">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
-          </svg>
-          <span>导出 A4 PDF</span>
-        </button>
-
-        <button type="button" class="btn-icon" id="theme-toggle" aria-label="切换浅色或深色主题">
-          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-          </svg>
-          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-          <span class="visually-hidden theme-label-dark">切换至深色模式</span>
-          <span class="visually-hidden theme-label-light">切换至浅色模式</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="sheet-wrap">
-    <article class="sheet" aria-labelledby="resume-top">
-      <div class="sheet-rule-top" aria-hidden="true"></div>
-
-      <!-- Masthead / Profile -->
-      <section class="masthead">
-        <div class="masthead-primary">
-          <h1 id="resume-top" tabindex="-1">梁远文</h1>
-          <p class="role-title" id="role-title">综合全栈与工业软件研发工程师</p>
-          <p class="summary" id="profile-summary"></p>
-          <ul class="live-links" id="live-links" aria-label="线上运行项目入口"></ul>
-        </div>
-
-        <aside class="contact-block" aria-label="基本信息与联系方式">
-          <dl id="contact-list"></dl>
-        </aside>
-      </section>
-
-      <!-- Verified Engineering Metrics Strip -->
-      <section class="metrics-band" aria-label="已验证核心工程指标">
-        <dl class="metrics-grid" id="metrics-grid"></dl>
-      </section>
-
-      <!-- Two-column engineering dossier body -->
-      <div class="dossier-grid">
-        <aside class="dossier-side" aria-label="技术能力与背景">
-          <section class="side-section">
-            <h2>专业技术栈</h2>
-            <div id="skills-list" class="skills-list"></div>
-          </section>
-
-          <section class="side-section">
-            <h2>教育背景</h2>
-            <div id="education-list" class="info-list"></div>
-          </section>
-
-          <section class="side-section">
-            <h2>工程资产与荣誉</h2>
-            <div id="assets-list" class="info-list"></div>
-          </section>
-        </aside>
-
-        <div class="dossier-main">
-          <section class="main-section" id="projects-section">
-            <div class="section-head">
-              <h2>核心项目与实习经历</h2>
-              <span class="perspective-hint no-print" id="perspective-hint">已按「综合全栈」视角呈现全部工程亮点</span>
-            </div>
-            <div id="projects-container" class="projects-list"></div>
-          </section>
-
-          <section class="main-section" id="comparison-section">
-            <div class="section-head">
-              <h2>四大系统架构能力横评</h2>
-            </div>
-            <div class="table-wrap">
-              <table class="spec-table">
-                <caption>SemiBond-MES、PressFit-Master、智问学伴与 OMS 订单售后核心工程维度对照</caption>
-                <thead id="comparison-head"></thead>
-                <tbody id="comparison-body"></tbody>
-              </table>
-            </div>
-          </section>
+        <div class="header-actions">
+          <button type="button" class="btn-ghost btn-contact" id="open-contact-btn">联系</button>
+          <button type="button" class="btn-icon" id="theme-toggle" aria-label="切换浅色或深色主题">
+            <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+            </svg>
+            <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span class="visually-hidden theme-label-dark">切换至深色主题</span>
+            <span class="visually-hidden theme-label-light">切换至浅色主题</span>
+          </button>
         </div>
       </div>
+    </header>
+  </div>
 
-      <footer class="sheet-footer">
-        <p class="footer-note no-print">
-          页面内容由 <code>data/resume.js</code> 单一数据源驱动；邮箱、手机号与教育背景字段保留占位符，可按需修改后直接推送至 GitHub Pages 或点击「导出 A4 PDF」生成打印件。
-        </p>
-        <p class="footer-print-only" id="print-footer"></p>
-      </footer>
-    </article>
+  <main id="main-content">
+    <!-- Hero: Asymmetric editorial intro + interactive system topology console -->
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-name" id="hero-name">梁远文</p>
+          <h1 class="hero-title" id="hero-headline"></h1>
+          <p class="hero-lead" id="hero-lead"></p>
+
+          <div class="hero-actions">
+            <a href="#work" class="btn-primary">浏览代表作品</a>
+            <a href="#about" class="btn-ghost">了解我的背景</a>
+          </div>
+
+          <div class="hero-live">
+            <span class="live-caption">线上运行系统</span>
+            <ul class="live-list" id="hero-live-list"></ul>
+          </div>
+        </div>
+
+        <div class="hero-console" aria-label="系统架构交互预览">
+          <div class="console-tabs" focusgroup="tablist nomemory" role="tablist" aria-label="切换预览项目" id="console-tabs"></div>
+          <div class="console-stage" id="console-stage"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quiet capability proof strip for fast interviewer scanning -->
+    <section class="proof-band" aria-label="关键工程实证指标">
+      <div class="container">
+        <dl class="proof-grid" id="proof-grid"></dl>
+      </div>
+    </section>
+
+    <!-- About: Personal intro, principles, and three focus tracks -->
+    <section class="section section-about" id="about" aria-labelledby="about-heading">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="about-heading">关于我</h2>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-narrative">
+            <div id="about-prose" class="prose"></div>
+            <dl class="principles-list" id="principles-list"></dl>
+          </div>
+
+          <div class="tracks-stack" id="tracks-stack" aria-label="主要研发方向"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Work: Filterable full-width alternating architectural case studies -->
+    <section class="section section-work" id="work" aria-labelledby="work-heading">
+      <div class="container">
+        <div class="work-header">
+          <div>
+            <h2 id="work-heading">代表作品</h2>
+            <p class="section-sub">覆盖半导体 EAP、伺服压装上位机、高并发 AI 微服务平台与企业级 OMS 实习系统。</p>
+          </div>
+
+          <div class="filter-tabs" role="group" aria-label="按方向筛选作品" id="filter-bar"></div>
+        </div>
+
+        <div class="showcase-list" id="showcase-list"></div>
+      </div>
+    </section>
+
+    <!-- Journey: Real chronological timeline -->
+    <section class="section section-journey" id="journey" aria-labelledby="journey-heading">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="journey-heading">研发轨迹</h2>
+          <p class="section-sub">从企业级业务系统实习出发，逐步深入分布式性能调优、工业测控协议与半导体 EAP 领域。</p>
+        </div>
+
+        <ol class="timeline" id="timeline-list"></ol>
+      </div>
+    </section>
+
+    <!-- Capabilities: Structured engineering layers -->
+    <section class="section section-capabilities" id="capabilities" aria-labelledby="cap-heading">
+      <div class="container">
+        <div class="section-intro">
+          <h2 id="cap-heading">技术全景</h2>
+        </div>
+
+        <div class="cap-grid" id="cap-grid"></div>
+      </div>
+    </section>
   </main>
 
-  <!-- Native modal dialog for deep architecture schematic & technical highlights -->
-  <dialog id="arch-dialog" class="arch-dialog" closedby="any" aria-labelledby="arch-dialog-title">
-    <div class="dialog-shell">
-      <div class="dialog-head">
-        <div>
-          <h2 id="arch-dialog-title" class="dialog-title">系统架构详情</h2>
-          <p id="arch-dialog-subtitle" class="dialog-subtitle"></p>
-        </div>
-        <form method="dialog">
-          <button type="submit" class="btn-icon dialog-close" aria-label="关闭架构详情" autofocus>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M18 6 6 18M6 6l12 12"/>
-            </svg>
-          </button>
-        </form>
+  <footer class="site-footer" id="contact">
+    <div class="container footer-inner">
+      <div class="footer-lead">
+        <h2>欢迎交流技术与合作机会</h2>
+        <p id="footer-focus"></p>
       </div>
-      <div class="dialog-body" id="arch-dialog-body"></div>
-      <div class="dialog-foot" id="arch-dialog-foot"></div>
+
+      <div class="footer-links" id="footer-links"></div>
+    </div>
+  </footer>
+
+  <!-- Project deep-dive native modal dialog -->
+  <dialog id="project-dialog" class="modal-dialog" closedby="any" aria-labelledby="project-dialog-title">
+    <div class="modal-shell">
+      <div class="modal-head">
+        <div>
+          <h2 id="project-dialog-title" class="modal-title">项目详情</h2>
+          <p id="project-dialog-sub" class="modal-sub"></p>
+        </div>
+        <button type="button" class="btn-icon modal-close" id="close-project-dialog" aria-label="关闭项目详情" autofocus>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="project-dialog-body"></div>
+      <div class="modal-foot" id="project-dialog-foot"></div>
     </div>
   </dialog>
 
-  <div class="toast no-print" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <!-- Contact modal dialog -->
+  <dialog id="contact-dialog" class="modal-dialog modal-compact" closedby="any" aria-labelledby="contact-dialog-title">
+    <div class="modal-shell">
+      <div class="modal-head">
+        <div>
+          <h2 id="contact-dialog-title" class="modal-title">联系梁远文</h2>
+          <p class="modal-sub">可直接访问 GitHub 或正在运行的线上系统。</p>
+        </div>
+        <button type="button" class="btn-icon modal-close" id="close-contact-dialog" aria-label="关闭联系方式" autofocus>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="contact-dialog-body"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script type="module" src="./app.js"></script>
 </body>

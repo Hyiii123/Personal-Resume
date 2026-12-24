@@ -1,4 +1,4 @@
-# 梁远文 · 个人技术简历网站
+# 梁远文 · 个人主页与工程作品集
 
 1. **SemiBond-MES**（半导体先进封装 EAP + Fab-MES）— [源码](https://github.com/Hyiii123/SemiBond-MES) ｜ [在线演示](https://semi.zhiwenedu.online)
 2. **PressFit-Master & MES**（新能源精密伺服压装上位机 + SCADA/MES）— [源码](https://github.com/Hyiii123/PressFit-Master) ｜ [在线演示](https://pressfit.zhiwenedu.online)
