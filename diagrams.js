@@ -44,7 +44,7 @@ function arrow(x1, y1, x2, y2, label = "", lx = 0, ly = 0) {
     <g>
       <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--diagram-line)" stroke-width="1.25"/>
       <polygon points="${x2},${y2} ${ax1.toFixed(1)},${ay1.toFixed(1)} ${ax2.toFixed(1)},${ay2.toFixed(1)}" fill="var(--diagram-line)"/>
-      ${label ? `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="9.2" font-weight="500" fill="var(--ink-muted)">${escapeXml(label)}</text>` : ""}
+      ${label ? `<text x="${lx}" y="${ly}" text-anchor="middle" font-size="9.2" font-weight="600" fill="var(--ink-muted)" paint-order="stroke" stroke="var(--surface)" stroke-width="4" stroke-linejoin="round">${escapeXml(label)}</text>` : ""}
     </g>
   `;
 }

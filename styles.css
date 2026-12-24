@@ -484,7 +484,6 @@ body {
 .console-svg-wrap svg {
   display: block;
   inline-size: 100%;
-  min-inline-size: 460px;
   block-size: auto;
 }
 
@@ -620,6 +619,7 @@ body {
 .section {
   padding-block: clamp(56px, 8vw, 96px);
   border-block-end: 1px solid var(--line);
+  scroll-margin-top: calc(var(--header-h) + 12px);
 }
 
 .section-intro {
@@ -794,6 +794,7 @@ body {
   align-items: center;
   padding-block-end: clamp(36px, 5vw, 56px);
   border-block-end: 1px solid var(--line);
+  scroll-margin-top: calc(var(--header-h) + 24px);
   view-transition-class: showcase-card;
 }
 
@@ -1001,7 +1002,6 @@ body {
 .diagram-button svg {
   display: block;
   inline-size: 100%;
-  min-inline-size: 460px;
   block-size: auto;
 }
 
@@ -1299,7 +1299,6 @@ dialog.modal-dialog[open]:where(:not([data-closing]))::backdrop {
 .modal-diagram svg {
   display: block;
   inline-size: 100%;
-  min-inline-size: 560px;
   block-size: auto;
 }
 
