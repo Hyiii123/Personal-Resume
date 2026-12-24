@@ -5,44 +5,45 @@
    --------------------------------------------------------------------------- */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  &:has(> head > meta[name="color-scheme"][content="light"]) {
-    color-scheme: light;
-  }
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
   }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
 
-  --bg: light-dark(#F5F7FA, #080E18);
-  --surface: light-dark(#FFFFFF, #0E1726);
-  --surface-2: light-dark(#ECEFF4, #131F33);
-  --glass: light-dark(rgb(255 255 255 / 0.78), rgb(14 23 38 / 0.72));
-  --specular: light-dark(rgb(255 255 255 / 0.8), rgb(226 238 255 / 0.08));
+  /* B · 宣纸柔白 × 深松石青（默认浅色） / C · 雾炭灰 × 雾面钢青（深色切换） */
+  --bg: light-dark(#F4F3EF, #1C2026);
+  --surface: light-dark(#FCFCFA, #242932);
+  --surface-2: light-dark(#ECEAE3, #2C323D);
+  --glass: light-dark(rgb(252 252 250 / 0.88), rgb(36 41 50 / 0.86));
+  --specular: light-dark(rgb(255 255 255 / 0.85), rgb(235 242 252 / 0.06));
 
-  --ink: light-dark(#0C1524, #F1F5FC);
-  --ink-muted: light-dark(#44546B, #95A7C2);
-  --ink-soft: light-dark(#5E6E84, #6F839F);
+  --ink: light-dark(#1D232A, #E1E6ED);
+  --ink-muted: light-dark(#5B6470, #96A0AF);
+  --ink-soft: light-dark(#6C7582, #7C8695);
 
-  --line: light-dark(rgb(12 21 36 / 0.1), rgb(210 227 255 / 0.1));
-  --line-strong: light-dark(rgb(12 21 36 / 0.2), rgb(210 227 255 / 0.19));
+  --line: light-dark(rgb(24 28 32 / 0.1), rgb(220 230 245 / 0.1));
+  --line-strong: light-dark(rgb(24 28 32 / 0.18), rgb(220 230 245 / 0.17));
 
-  --accent: light-dark(#124AB0, #5AA8FF);
-  --accent-hover: light-dark(#0D3B8E, #7AB9FF);
-  --accent-soft: light-dark(rgb(18 74 176 / 0.09), rgb(90 168 255 / 0.14));
-  --accent-line: light-dark(rgb(18 74 176 / 0.32), rgb(90 168 255 / 0.38));
+  --accent: light-dark(#245B63, #7FA6D6);
+  --accent-hover: light-dark(#1B464C, #97B9E2);
+  --accent-soft: light-dark(rgb(36 91 99 / 0.1), rgb(127 166 214 / 0.15));
+  --accent-line: light-dark(rgb(36 91 99 / 0.34), rgb(127 166 214 / 0.38));
 
-  --signal: light-dark(#0B7E58, #36D399);
-  --signal-soft: light-dark(rgb(11 126 88 / 0.1), rgb(54 211 153 / 0.13));
+  --signal: light-dark(#2E7D5B, #6BB39B);
+  --signal-soft: light-dark(rgb(46 125 91 / 0.11), rgb(107 179 155 / 0.13));
 
   /* Canvas & SVG synced tokens */
-  --canvas-bg: light-dark(#FAFBFD, #0A1220);
-  --canvas-grid: light-dark(rgb(18 74 176 / 0.07), rgb(148 182 232 / 0.08));
-  --canvas-band: light-dark(rgb(18 74 176 / 0.11), rgb(90 168 255 / 0.14));
-  --canvas-warn: light-dark(#C27803, #F5B041);
-  --canvas-before: light-dark(rgb(94 110 132 / 0.45), rgb(148 168 196 / 0.38));
-  --diagram-stroke: light-dark(#9EB0C6, #3E5475);
-  --diagram-line: light-dark(#6A7F9B, #6F88AA);
+  --canvas-bg: light-dark(#F8F7F3, #181C22);
+  --canvas-grid: light-dark(rgb(29 35 42 / 0.07), rgb(225 230 237 / 0.075));
+  --canvas-band: light-dark(rgb(36 91 99 / 0.11), rgb(127 166 214 / 0.14));
+  --canvas-warn: light-dark(#A96E24, #C9A46A);
+  --canvas-before: light-dark(rgb(91 100 112 / 0.42), rgb(150 160 175 / 0.36));
+  --diagram-stroke: light-dark(#A5AEB5, #4D596B);
+  --diagram-line: light-dark(#6A757F, #7C8B9E);
 
   --spot-x: 72%;
   --spot-y: 26%;
@@ -181,9 +182,8 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(680px circle at 80% 10%, light-dark(rgb(18 74 176 / 0.1), rgb(90 168 255 / 0.19)), transparent 68%),
-    radial-gradient(560px circle at 10% 38%, light-dark(rgb(11 126 88 / 0.06), rgb(54 211 153 / 0.1)), transparent 70%),
-    radial-gradient(520px circle at 68% 82%, light-dark(rgb(18 74 176 / 0.06), rgb(90 168 255 / 0.08)), transparent 70%);
+    radial-gradient(680px circle at 82% 8%, light-dark(rgb(36 91 99 / 0.06), rgb(127 166 214 / 0.09)), transparent 68%),
+    radial-gradient(560px circle at 8% 42%, light-dark(rgb(46 125 91 / 0.04), rgb(107 179 155 / 0.055)), transparent 70%);
 }
 
 .container {
@@ -214,12 +214,12 @@ body {
   padding: 6px 8px 6px 10px;
   inline-size: min(920px, 100%);
   border-radius: 999px;
-  background: light-dark(rgb(255 255 255 / 0.9), rgb(14 23 38 / 0.86));
+  background: light-dark(rgb(252 252 250 / 0.9), rgb(36 41 50 / 0.88));
   backdrop-filter: blur(8px);
   border: 1px solid var(--line-strong);
   box-shadow:
     inset 0 1px 0 var(--specular),
-    0 10px 28px light-dark(rgb(12 21 36 / 0.08), rgb(0 0 0 / 0.34));
+    0 8px 24px light-dark(rgb(24 28 32 / 0.06), rgb(0 0 0 / 0.24));
 }
 
 .brand {
@@ -238,7 +238,7 @@ body {
   block-size: 28px;
   border-radius: 999px;
   background: var(--accent);
-  color: light-dark(#FFFFFF, #07111E);
+  color: light-dark(#F8F7F3, #12161C);
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 800;
@@ -296,7 +296,7 @@ body {
 
 .glide-pill-solid {
   background: var(--accent);
-  box-shadow: 0 4px 16px light-dark(rgb(18 74 176 / 0.28), rgb(90 168 255 / 0.25));
+  box-shadow: 0 3px 12px light-dark(rgb(36 91 99 / 0.22), rgb(127 166 214 / 0.2));
 }
 
 .glide-pill-surface {
@@ -379,11 +379,11 @@ kbd {
 
 .nav-cta:hover { opacity: 0.88; }
 
-/* Color-scheme toggle icon visibility (dark-first default) */
-#theme-toggle .icon-moon { display: none; }
-#theme-toggle .icon-sun { display: block; }
-:root:has(> head > meta[name="color-scheme"][content="light"]) #theme-toggle .icon-sun { display: none; }
-:root:has(> head > meta[name="color-scheme"][content="light"]) #theme-toggle .icon-moon { display: block; }
+/* Color-scheme toggle icon visibility (light-first default B + twilight dark C) */
+#theme-toggle .icon-sun { display: none; }
+#theme-toggle .icon-moon { display: block; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) #theme-toggle .icon-moon { display: none; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) #theme-toggle .icon-sun { display: block; }
 
 /* ---------------------------------------------------------------------------
    Full-Viewport Hero + Live Instrument Panel
@@ -514,7 +514,7 @@ kbd {
 
 .btn-primary {
   background: var(--accent);
-  color: light-dark(#FFFFFF, #07111E);
+  color: light-dark(#F8F7F3, #12161C);
   border: 1px solid var(--accent);
 }
 
@@ -549,7 +549,7 @@ kbd {
   border: 1px solid var(--line-strong);
   box-shadow:
     inset 0 1px 0 var(--specular),
-    0 20px 52px light-dark(rgb(12 21 36 / 0.1), rgb(0 0 0 / 0.44));
+    0 18px 46px light-dark(rgb(24 28 32 / 0.07), rgb(0 0 0 / 0.28));
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -803,7 +803,7 @@ kbd {
 
 .segmented button:hover { color: var(--ink); }
 .segmented button[aria-pressed="true"] {
-  color: light-dark(#FFFFFF, #07111E);
+  color: light-dark(#F8F7F3, #12161C);
   font-weight: 650;
 }
 
@@ -823,7 +823,7 @@ kbd {
   border: 1px solid var(--line-strong);
   box-shadow:
     inset 0 1px 0 var(--specular),
-    0 16px 40px light-dark(rgb(12 21 36 / 0.06), rgb(0 0 0 / 0.28));
+    0 14px 36px light-dark(rgb(24 28 32 / 0.05), rgb(0 0 0 / 0.22));
   overflow: hidden;
   scroll-margin-top: 96px;
   content-visibility: auto;
@@ -1039,7 +1039,7 @@ svg g { transition: opacity 0.18s ease; }
   padding: 14px 20px;
   background: linear-gradient(
     90deg,
-    light-dark(rgb(11 126 88 / 0.055), rgb(54 211 153 / 0.075)),
+    light-dark(rgb(46 125 91 / 0.065), rgb(107 179 155 / 0.085)),
     transparent 70%
   );
   border-block-start: 1px solid var(--line);

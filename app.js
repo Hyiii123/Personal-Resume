@@ -1,6 +1,6 @@
-import { PROFILE } from "./data/profile.js?v=10";
-import { renderArchitectureSvg } from "./diagrams.js?v=9";
-import { mountTelemetryCanvas } from "./telemetry.js?v=9";
+import { PROFILE } from "./data/profile.js?v=11";
+import { renderArchitectureSvg } from "./diagrams.js?v=11";
+import { mountTelemetryCanvas } from "./telemetry.js?v=11";
 import {
   initOpticalTilt,
   initMagneticButtons,
@@ -8,7 +8,7 @@ import {
   initMetricCounters,
   initScrollReveals,
   initAmbientLight,
-} from "./motion.js?v=9";
+} from "./motion.js?v=11";
 
 let navPill = null;
 let consolePill = null;
@@ -807,18 +807,18 @@ function initThemeToggle() {
   };
 
   btn.addEventListener("click", () => {
-    const rendered = meta.content === "light" ? "light" : "dark";
+    const rendered = meta.content === "dark" ? "dark" : "light";
     const target = rendered === "dark" ? "light" : "dark";
     try {
-      localStorage.setItem("color-scheme", target);
+      localStorage.setItem("site-theme-v2", target);
     } catch {}
     meta.content = target;
     redrawAll();
-    showToast(target === "dark" ? "已切换为深色主题" : "已切换为浅色主题");
+    showToast(target === "dark" ? "已切换为雾炭暮色主题" : "已切换为柔白松石主题");
   });
 
   window.addEventListener("storage", (e) => {
-    if (e.key === "color-scheme" && (e.newValue === "light" || e.newValue === "dark")) {
+    if (e.key === "site-theme-v2" && (e.newValue === "light" || e.newValue === "dark")) {
       meta.content = e.newValue;
       redrawAll();
     }

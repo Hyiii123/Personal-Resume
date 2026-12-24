@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="light">
   <script>
     try {
-      const saved = localStorage.getItem("color-scheme");
+      const saved = localStorage.getItem("site-theme-v2");
       if (saved === "light" || saved === "dark") {
         document.querySelector('meta[name="color-scheme"]').content = saved;
       }
@@ -14,8 +14,8 @@
   </script>
   <meta name="description" content="深入了解梁远文：从导师横向螺蛳粉电商数字化转型 OMS 中台，到 2C8G 1,141 QPS 多智能体微服务（智问学伴），再到伺服压装上位机（PressFit-Master）与半导体封装 EAP/MES（SemiBond-MES）。">
   <title>深入了解梁远文 | 工程手记与系统构建</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D1728' stroke='%235AA8FF' stroke-width='1.5'/%3E%3Ctext x='16' y='21.5' font-family='sans-serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23F2F6FC'%3E%E6%A2%81%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=9">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23245B63'/%3E%3Ctext x='16' y='21.5' font-family='sans-serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23F8F7F3'%3E%E6%A2%81%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css?v=11">
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"></div>
@@ -266,6 +266,6 @@
     <span id="toast-text"></span>
   </div>
 
-  <script type="module" src="./app.js?v=10"></script>
+  <script type="module" src="./app.js?v=11"></script>
 </body>
 </html>

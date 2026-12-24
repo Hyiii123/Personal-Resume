@@ -8,37 +8,39 @@
  */
 
 function readPalette() {
-  const isLight =
-    document.querySelector('meta[name="color-scheme"]')?.content === "light";
+  const isDark =
+    document.querySelector('meta[name="color-scheme"]')?.content === "dark";
   const fontMono = '"JetBrains Mono", "Cascadia Mono", "SFMono-Regular", "Consolas", ui-monospace, monospace';
   const fontSans = '"PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif';
-  if (isLight) {
+  if (!isDark) {
+    // 方案 B · 宣纸柔白 × 深松石青
     return {
-      bg: "#FAFBFD",
-      grid: "rgba(18, 74, 176, 0.08)",
-      ink: "#0C1524",
-      muted: "#44546B",
-      soft: "#5E6E84",
-      accent: "#124AB0",
-      accentFill: "rgba(18, 74, 176, 0.12)",
-      signal: "#0B7E58",
-      warn: "#C27803",
-      before: "rgba(94, 110, 132, 0.45)",
+      bg: "#F8F7F3",
+      grid: "rgba(29, 35, 42, 0.075)",
+      ink: "#1D232A",
+      muted: "#5B6470",
+      soft: "#6C7582",
+      accent: "#245B63",
+      accentFill: "rgba(36, 91, 99, 0.12)",
+      signal: "#2E7D5B",
+      warn: "#A96E24",
+      before: "rgba(91, 100, 112, 0.42)",
       mono: fontMono,
       sans: fontSans,
     };
   }
+  // 方案 C · 雾炭灰 × 雾面钢青（低对比柔和夜间）
   return {
-    bg: "#0A1220",
-    grid: "rgba(148, 182, 232, 0.09)",
-    ink: "#F1F5FC",
-    muted: "#9CB0CB",
-    soft: "#768AA6",
-    accent: "#5AA8FF",
-    accentFill: "rgba(90, 168, 255, 0.15)",
-    signal: "#36D399",
-    warn: "#F5B041",
-    before: "rgba(148, 168, 196, 0.40)",
+    bg: "#181C22",
+    grid: "rgba(225, 230, 237, 0.075)",
+    ink: "#E1E6ED",
+    muted: "#96A0AF",
+    soft: "#7C8695",
+    accent: "#7FA6D6",
+    accentFill: "rgba(127, 166, 214, 0.15)",
+    signal: "#6BB39B",
+    warn: "#C9A46A",
+    before: "rgba(150, 160, 175, 0.36)",
     mono: fontMono,
     sans: fontSans,
   };
