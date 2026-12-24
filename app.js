@@ -1,6 +1,6 @@
-import { PROFILE } from "./data/profile.js?v=4";
-import { renderArchitectureSvg } from "./diagrams.js?v=4";
-import { mountTelemetryCanvas } from "./telemetry.js?v=4";
+import { PROFILE } from "./data/profile.js?v=5";
+import { renderArchitectureSvg } from "./diagrams.js?v=5";
+import { mountTelemetryCanvas } from "./telemetry.js?v=5";
 
 let activeHeroId = PROFILE.projects[0].id;
 let activeFilter = "all";
@@ -98,7 +98,7 @@ function wireDialog(dialog, closeBtn) {
 }
 
 /* ---------------------------------------------------------------------------
-   Subtle mouse-tracking ambient optical spotlight
+   Subtle mouse-tracking ambient spotlight + card specular sheen
    --------------------------------------------------------------------------- */
 function initSpotlight() {
   if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
@@ -116,6 +116,85 @@ function initSpotlight() {
       });
     }
   }, { passive: true });
+
+  document.addEventListener("pointermove", (e) => {
+    const card = e.target.closest?.(".instrument-panel, .bento-tile");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--card-x", `${((e.clientX - r.left) / r.width) * 100}%`);
+    card.style.setProperty("--card-y", `${((e.clientY - r.top) / r.height) * 100}%`);
+  }, { passive: true });
+}
+
+async function copyTextWithFeedback(btn, value, label) {
+  try {
+    await navigator.clipboard.writeText(value);
+    const orig = btn.textContent;
+    btn.classList.add("is-copied");
+    btn.textContent = "已复制";
+    showToast(`已复制${label}：${value}`);
+    setTimeout(() => {
+      btn.classList.remove("is-copied");
+      btn.textContent = orig;
+    }, 1400);
+  } catch {
+    showToast(`请手动复制：${value}`);
+  }
+}
+
+function wireSvgHoverFocus(container) {
+  const svg = container.querySelector("svg");
+  if (!svg) return;
+  const groups = [...svg.querySelectorAll(":scope > g")];
+  groups.forEach((g) => {
+    g.addEventListener("pointerenter", () => {
+      svg.classList.add("svg-has-hover");
+      g.classList.add("is-hovered");
+    });
+    g.addEventListener("pointerleave", () => {
+      g.classList.remove("is-hovered");
+      if (!svg.querySelector("g.is-hovered")) svg.classList.remove("svg-has-hover");
+    });
+  });
+}
+
+function buildSandboxBar(project) {
+  if (!project.demoAccounts?.length) return null;
+  return el("div", { class: "sandbox-bar", "aria-label": `${project.name} 在线测试账号` }, [
+    el("span", { class: "sandbox-label" }, [
+      el("span", { class: "signal-dot", "aria-hidden": "true" }),
+      el("span", { text: "测试账号（点击复制）" }),
+    ]),
+    el(
+      "div",
+      { class: "sandbox-accounts" },
+      project.demoAccounts.map((acc) => {
+        const userBtn = el("button", {
+          type: "button",
+          class: "cred-btn",
+          title: `复制${acc.role}账号`,
+          text: acc.user,
+        });
+        userBtn.addEventListener("click", () => copyTextWithFeedback(userBtn, acc.user, `${project.name} 账号`));
+
+        const passBtn = el("button", {
+          type: "button",
+          class: "cred-btn",
+          title: `复制${acc.role}密码`,
+          text: acc.pass,
+        });
+        passBtn.addEventListener("click", () => copyTextWithFeedback(passBtn, acc.pass, `${project.name} 密码`));
+
+        return el("div", { class: "cred-pill" }, [
+          el("span", { class: "cred-role", text: acc.role }),
+          userBtn,
+          el("span", { class: "cred-sep", text: "/" }),
+          passBtn,
+          el("span", { class: "cred-note", text: acc.note }),
+        ]);
+      })
+    ),
+  ]);
 }
 
 /* ---------------------------------------------------------------------------
@@ -254,7 +333,10 @@ function renderAboutBento() {
             el("span", { class: "signal-dot", "aria-hidden": "true" }),
             el("span", { text: s.name }),
           ]),
-          el("span", { class: "sb-domain", text: s.domain }),
+          el("span", { class: "sb-meta" }, [
+            el("span", { class: "sb-domain", text: s.domain }),
+            s.hint ? el("span", { class: "sb-creds", text: s.hint }) : null,
+          ]),
         ]),
       ])
     )
@@ -403,6 +485,7 @@ function renderShowcase() {
               openProjectDialog(p);
             }
           });
+          wireSvgHoverFocus(wrap);
           visualSlot.replaceChildren(wrap);
         }
       };
@@ -478,7 +561,7 @@ function renderShowcase() {
         ]),
       ]);
 
-      plate.append(stage, body);
+      plate.append(stage, body, buildSandboxBar(p));
       requestAnimationFrame(() => {
         if (plate.isConnected) mountMode("curve");
       });
@@ -495,8 +578,12 @@ function openProjectDialog(project) {
   document.getElementById("project-dialog-title").textContent = project.deepDiveTitle;
   document.getElementById("project-dialog-sub").textContent = project.deepDiveSub;
 
+  const modalDiagram = el("div", { class: "modal-diagram", html: renderArchitectureSvg(project.id, "modal") });
+  wireSvgHoverFocus(modalDiagram);
+
   document.getElementById("project-dialog-body").replaceChildren(
-    el("div", { class: "modal-diagram", html: renderArchitectureSvg(project.id, "modal") }),
+    modalDiagram,
+    buildSandboxBar(project),
     el(
       "div",
       { class: "deep-points" },
@@ -548,12 +635,32 @@ function openContactDialog() {
         el("span", { text: "常驻地" }),
         el("span", { text: PROFILE.location }),
       ]),
-      ...PROFILE.liveSystems.map((s) =>
-        el("div", { class: "contact-item" }, [
-          el("span", { text: s.name }),
-          el("a", { href: s.href, target: "_blank", rel: "noopener noreferrer", text: s.domain }),
-        ])
-      ),
+      ...PROFILE.projects
+        .filter((p) => p.isLive && p.demoAccounts?.length)
+        .map((p) =>
+          el("div", { class: "contact-item", style: "flex-direction:column;align-items:stretch;gap:6px" }, [
+            el("div", { style: "display:flex;justify-content:space-between;align-items:center;gap:12px" }, [
+              el("span", { text: p.name }),
+              el("a", { href: p.liveUrl, target: "_blank", rel: "noopener noreferrer", text: p.liveUrl.replace("https://", "") }),
+            ]),
+            el(
+              "div",
+              { class: "contact-creds" },
+              p.demoAccounts.map((acc) => {
+                const ub = el("button", { type: "button", class: "cred-btn", text: acc.user });
+                ub.addEventListener("click", () => copyTextWithFeedback(ub, acc.user, `${p.name} 账号`));
+                const pb = el("button", { type: "button", class: "cred-btn", text: acc.pass });
+                pb.addEventListener("click", () => copyTextWithFeedback(pb, acc.pass, `${p.name} 密码`));
+                return el("div", { class: "contact-cred-line" }, [
+                  el("span", { class: "cred-role", text: acc.role }),
+                  ub,
+                  el("span", { class: "cred-sep", text: "/" }),
+                  pb,
+                ]);
+              })
+            ),
+          ])
+        ),
     ])
   );
   dialog.showModal();
@@ -584,7 +691,7 @@ function initCommandPalette() {
     { title: "跳转到「我是如何做工程的」", tag: "Bento", keys: "关于 背景 hsms 字节 软著", run: () => document.getElementById("about").scrollIntoView({ behavior: "smooth" }) },
     { title: "跳转到「研发轨迹」", tag: "时间轴", keys: "经历 轨迹 实习 2025 2026", run: () => document.getElementById("journey").scrollIntoView({ behavior: "smooth" }) },
     { title: "跳转到「技术全景」", tag: "栈", keys: "技术栈 能力 java .net ai", run: () => document.getElementById("capabilities").scrollIntoView({ behavior: "smooth" }) },
-    { title: "打开联系方式与线上系统", tag: "联系", keys: "联系 邮箱 github 演示", run: openContactDialog },
+    { title: "打开联系方式与全部测试账号", tag: "账号", keys: "联系 邮箱 github 演示 账号 密码 登录 demo", run: openContactDialog },
     { title: "切换深色 / 浅色主题", tag: "外观", keys: "主题 深色 浅色 dark light", run: () => document.getElementById("theme-toggle").click() },
   ];
 

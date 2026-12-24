@@ -18,9 +18,24 @@ export const PROFILE = {
   copyright: "《PressFit-Master 智能制造执行与精密伺服压装监控系统 V1.0.0》软著申请材料（约 12,000 行）",
 
   liveSystems: [
-    { name: "SemiBond-MES", domain: "semi.zhiwenedu.online", href: "https://semi.zhiwenedu.online" },
-    { name: "PressFit-Master", domain: "pressfit.zhiwenedu.online", href: "https://pressfit.zhiwenedu.online" },
-    { name: "智问学伴", domain: "zhiwenedu.online", href: "https://zhiwenedu.online" },
+    {
+      name: "SemiBond-MES",
+      domain: "semi.zhiwenedu.online",
+      href: "https://semi.zhiwenedu.online",
+      hint: "engineer / 1234",
+    },
+    {
+      name: "PressFit-Master",
+      domain: "pressfit.zhiwenedu.online",
+      href: "https://pressfit.zhiwenedu.online",
+      hint: "engineer / engineer1234",
+    },
+    {
+      name: "智问学伴",
+      domain: "zhiwenedu.online",
+      href: "https://zhiwenedu.online",
+      hint: "student_zhang / admin123",
+    },
   ],
 
   proofPoints: [
@@ -86,6 +101,10 @@ export const PROFILE = {
       isLive: true,
       liveUrl: "https://semi.zhiwenedu.online",
       repoUrl: "https://github.com/Hyiii123/SemiBond-MES",
+      demoAccounts: [
+        { role: "工艺工程师", user: "engineer", pass: "1234", note: "配方 / 示教 / 故障注入" },
+        { role: "操作员", user: "operator", pass: "1234", note: "单颗键合 / 报警确认" },
+      ],
       heroStat: "50 Hz",
       heroStatLabel: "Zero-GC 遥测管线",
       heroSub: "HSMS-SS / SECS-II 原生栈",
@@ -129,6 +148,10 @@ export const PROFILE = {
       isLive: true,
       liveUrl: "https://pressfit.zhiwenedu.online",
       repoUrl: "https://github.com/Hyiii123/PressFit-Master",
+      demoAccounts: [
+        { role: "工艺工程师", user: "engineer", pass: "engineer1234", note: "配方 / 包络配置" },
+        { role: "工位操作员", user: "operator", pass: "operator1234", note: "生产监控 / 急停复位" },
+      ],
       heroStat: "36 / 36",
       heroStatLabel: "xUnit 测试全部通过",
       heroSub: "Modbus TCP / 西门子 S7",
@@ -172,6 +195,9 @@ export const PROFILE = {
       isLive: true,
       liveUrl: "https://zhiwenedu.online",
       repoUrl: "https://github.com/Hyiii123/my-porject",
+      demoAccounts: [
+        { role: "学员体验", user: "student_zhang", pass: "admin123", note: "课程学习 / AI 导学 / 模拟面试" },
+      ],
       heroStat: "1,141 QPS",
       heroStatLabel: "2C8G 纯动态 200 并发",
       heroSub: "55/55 服务端 < 67 ms",
