@@ -1,8 +1,12 @@
 import { PROFILE } from "./data/profile.js";
 import { renderArchitectureSvg } from "./diagrams.js";
+import { mountTelemetryCanvas } from "./telemetry.js";
 
-let activeConsoleId = PROFILE.projects[0].id;
+let activeHeroId = PROFILE.projects[0].id;
 let activeFilter = "all";
+let heroPaused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let heroCtrl = null;
+const plateControllers = new Map();
 let toastTimer = null;
 
 function el(tag, attrs = {}, children = []) {
@@ -21,12 +25,12 @@ function el(tag, attrs = {}, children = []) {
 }
 
 function showToast(msg) {
-  const toast = document.getElementById("toast");
-  if (!toast) return;
-  toast.textContent = msg;
-  toast.classList.add("is-visible");
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("is-visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
+  toastTimer = setTimeout(() => t.classList.remove("is-visible"), 2200);
 }
 
 function withViewTransition(fn) {
@@ -41,36 +45,30 @@ function withViewTransition(fn) {
 }
 
 /* ---------------------------------------------------------------------------
-   Top-layer dialog exit fallback (handles Firefox/Safari lacking overlay transition)
+   Top-layer dialog exit fallback (Firefox/Safari)
    --------------------------------------------------------------------------- */
-let supportsDisplayTransition;
+let supportsDisplayTx;
 function canTransitionDisplay() {
-  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
-  if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) {
-    return false;
-  }
-  const probe = document.createElement("div");
-  probe.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
-  document.body.appendChild(probe);
-  getComputedStyle(probe).display;
-  probe.style.display = "none";
-  supportsDisplayTransition = getComputedStyle(probe).display === "block";
-  probe.remove();
-  return supportsDisplayTransition;
-}
-
-function supportsTopLayerExit() {
-  return window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay();
+  if (supportsDisplayTx !== undefined) return supportsDisplayTx;
+  if (!window.CSS?.supports?.("transition-behavior", "allow-discrete") || !document.body) return false;
+  const p = document.createElement("div");
+  p.style.cssText = "transition: display 1s allow-discrete !important; display: block;";
+  document.body.appendChild(p);
+  getComputedStyle(p).display;
+  p.style.display = "none";
+  supportsDisplayTx = getComputedStyle(p).display === "block";
+  p.remove();
+  return supportsDisplayTx;
 }
 
 async function closeDialogSmoothly(dialog) {
-  if (!supportsTopLayerExit()) {
+  if (!(window.CSS?.supports?.("overlay", "auto") && canTransitionDisplay())) {
     dialog.setAttribute("data-closing", "");
-    const animations = dialog.getAnimations({ subtree: true });
-    if (animations.length > 0) {
+    const anims = dialog.getAnimations({ subtree: true });
+    if (anims.length) {
       await Promise.race([
-        Promise.allSettled(animations.map((a) => a.finished)),
-        new Promise((r) => setTimeout(r, 400)),
+        Promise.allSettled(anims.map((a) => a.finished)),
+        new Promise((r) => setTimeout(r, 380)),
       ]);
     }
     if (!dialog.hasAttribute("data-closing")) return;
@@ -80,7 +78,7 @@ async function closeDialogSmoothly(dialog) {
 }
 
 function wireDialog(dialog, closeBtn) {
-  closeBtn.addEventListener("click", () => closeDialogSmoothly(dialog));
+  closeBtn?.addEventListener("click", () => closeDialogSmoothly(dialog));
   dialog.addEventListener("cancel", (e) => {
     e.preventDefault();
     closeDialogSmoothly(dialog);
@@ -88,187 +86,213 @@ function wireDialog(dialog, closeBtn) {
   dialog.addEventListener("close", () => {
     dialog.returnValue = "";
   });
-
   if (!("closedBy" in HTMLDialogElement.prototype)) {
-    const outside = (e) => {
+    const out = (e) => {
       const r = dialog.getBoundingClientRect();
       return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
     };
-    let pressedOutside = false;
-    dialog.addEventListener("pointerdown", (e) => {
-      pressedOutside = outside(e);
-    });
-    dialog.addEventListener("pointerup", (e) => {
-      if (pressedOutside && outside(e)) closeDialogSmoothly(dialog);
-    });
+    let pressedOut = false;
+    dialog.addEventListener("pointerdown", (e) => { pressedOut = out(e); });
+    dialog.addEventListener("pointerup", (e) => { if (pressedOut && out(e)) closeDialogSmoothly(dialog); });
   }
 }
 
 /* ---------------------------------------------------------------------------
-   Hero & Interactive Blueprint Console
+   Subtle mouse-tracking ambient optical spotlight
+   --------------------------------------------------------------------------- */
+function initSpotlight() {
+  if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
+  let raf = 0;
+  let nx = 72;
+  let ny = 26;
+  window.addEventListener("pointermove", (e) => {
+    nx = (e.clientX / window.innerWidth) * 100;
+    ny = (e.clientY / window.innerHeight) * 100;
+    if (!raf) {
+      raf = requestAnimationFrame(() => {
+        document.documentElement.style.setProperty("--spot-x", `${nx.toFixed(1)}%`);
+        document.documentElement.style.setProperty("--spot-y", `${ny.toFixed(1)}%`);
+        raf = 0;
+      });
+    }
+  }, { passive: true });
+}
+
+/* ---------------------------------------------------------------------------
+   Hero & Live Telemetry Instrument Console
    --------------------------------------------------------------------------- */
 function renderHero() {
-  document.getElementById("hero-name").textContent = PROFILE.name;
   document.getElementById("hero-headline").textContent = PROFILE.headline;
   document.getElementById("hero-lead").textContent = PROFILE.lead;
-
-  const liveList = document.getElementById("hero-live-list");
-  liveList.replaceChildren(
-    ...PROFILE.liveSystems.map((s) =>
-      el("li", {}, [
-        el("a", { href: s.href, target: "_blank", rel: "noopener noreferrer" }, [
-          el("span", { class: "live-dot", "aria-hidden": "true" }),
-          el("span", { text: s.name }),
-        ]),
-      ])
-    )
-  );
+  document.getElementById("hero-contact-btn").addEventListener("click", openContactDialog);
 
   const tabBar = document.getElementById("console-tabs");
-  const shortLabel = {
-    "semibond-mes": "SemiBond-MES",
+  const shortNames = {
+    "semibond-mes": "SemiBond",
     "pressfit-master": "PressFit",
     "zhiwen-xueban": "智问学伴",
     "oms-aftersale": "OMS 售后",
   };
 
-  const buttons = PROFILE.projects.map((p, idx) =>
+  const tabs = PROFILE.projects.map((p) =>
     el("button", {
       type: "button",
       role: "tab",
       "data-id": p.id,
-      "aria-selected": String(p.id === activeConsoleId),
-      focusgroupstart: p.id === activeConsoleId ? "" : null,
-      text: shortLabel[p.id] || p.name,
+      "aria-selected": String(p.id === activeHeroId),
+      focusgroupstart: p.id === activeHeroId ? "" : null,
+      text: shortNames[p.id] || p.name,
     })
   );
-  tabBar.replaceChildren(...buttons);
+  tabBar.replaceChildren(...tabs);
 
-  const selectConsole = (id, moveFocus = false) => {
-    if (id === activeConsoleId) return;
-    activeConsoleId = id;
-    buttons.forEach((b) => {
+  const pauseBtn = document.getElementById("hero-pause-btn");
+  pauseBtn.textContent = heroPaused ? "播放" : "暂停";
+  pauseBtn.setAttribute("aria-label", heroPaused ? "播放曲线动画" : "暂停曲线动画");
+
+  pauseBtn.addEventListener("click", () => {
+    heroPaused = !heroPaused;
+    pauseBtn.textContent = heroPaused ? "播放" : "暂停";
+    pauseBtn.setAttribute("aria-label", heroPaused ? "播放曲线动画" : "暂停曲线动画");
+    heroCtrl?.setPaused(heroPaused);
+    plateControllers.forEach((ctrl) => ctrl.setPaused(heroPaused));
+  });
+
+  heroCtrl = mountTelemetryCanvas(document.getElementById("hero-canvas"), activeHeroId, { paused: heroPaused });
+  updateHeroFoot(activeHeroId);
+
+  const selectTab = (id, moveFocus = false) => {
+    if (id === activeHeroId) return;
+    activeHeroId = id;
+    tabs.forEach((b) => {
       const sel = b.dataset.id === id;
       b.setAttribute("aria-selected", String(sel));
       b.toggleAttribute("focusgroupstart", sel);
       if (sel && moveFocus) b.focus();
     });
-    withViewTransition(() => renderConsoleStage(id));
+    heroCtrl?.setProject(id);
+    updateHeroFoot(id);
   };
 
-  buttons.forEach((btn, idx) => {
-    btn.addEventListener("click", () => selectConsole(btn.dataset.id, false));
-    btn.addEventListener("keydown", (e) => {
+  tabs.forEach((b, idx) => {
+    b.addEventListener("click", () => selectTab(b.dataset.id, false));
+    b.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight") {
         e.preventDefault();
-        selectConsole(PROFILE.projects[(idx + 1) % PROFILE.projects.length].id, true);
+        selectTab(PROFILE.projects[(idx + 1) % PROFILE.projects.length].id, true);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        selectConsole(PROFILE.projects[(idx - 1 + PROFILE.projects.length) % PROFILE.projects.length].id, true);
-      } else if (e.key === "Home") {
-        e.preventDefault();
-        selectConsole(PROFILE.projects[0].id, true);
-      } else if (e.key === "End") {
-        e.preventDefault();
-        selectConsole(PROFILE.projects[PROFILE.projects.length - 1].id, true);
+        selectTab(PROFILE.projects[(idx - 1 + PROFILE.projects.length) % PROFILE.projects.length].id, true);
       }
     });
   });
-
-  renderConsoleStage(activeConsoleId);
 }
 
-function renderConsoleStage(projectId) {
-  const project = PROFILE.projects.find((p) => p.id === projectId) || PROFILE.projects[0];
-  const stage = document.getElementById("console-stage");
-
-  const jumpBtn = el("a", {
-    href: `#case-${project.id}`,
-    class: "text-action",
-    text: "查看案例详情",
-  });
-  jumpBtn.addEventListener("click", (e) => {
-    const target = document.getElementById(`case-${project.id}`);
-    if (!target) {
+function updateHeroFoot(id) {
+  const p = PROFILE.projects.find((x) => x.id === id) || PROFILE.projects[0];
+  const jump = el("a", { href: `#plate-${p.id}`, class: "link-subtle", text: "直达案例" });
+  jump.addEventListener("click", (e) => {
+    if (!document.getElementById(`plate-${p.id}`)) {
       e.preventDefault();
       applyFilter("all");
-      setTimeout(() => {
-        document.getElementById(`case-${project.id}`)?.scrollIntoView({ behavior: "smooth" });
-      }, 60);
+      setTimeout(() => document.getElementById(`plate-${p.id}`)?.scrollIntoView({ behavior: "smooth" }), 80);
     }
   });
+  const modalBtn = el("button", { type: "button", class: "link-subtle", text: "架构深挖" });
+  modalBtn.addEventListener("click", () => openProjectDialog(p));
 
-  const deepBtn = el("button", {
-    type: "button",
-    class: "text-action",
-    text: "架构细解",
-  });
-  deepBtn.addEventListener("click", () => openProjectDialog(project));
-
-  stage.replaceChildren(
-    el("div", { class: "console-svg-wrap", html: renderArchitectureSvg(project.id, "hero") }),
-    el("div", { class: "console-meta" }, [
-      el("div", { class: "console-stat-group" }, [
-        el("span", { class: "console-stat-value", text: project.heroStat }),
-        el("span", { class: "console-stat-label", text: `${project.heroStatLabel} · ${project.heroSub}` }),
-      ]),
-      el("div", { class: "console-actions" }, [jumpBtn, deepBtn]),
-    ])
+  document.getElementById("hero-console-foot").replaceChildren(
+    el("div", { class: "inst-metric" }, [
+      el("strong", { text: p.heroStat }),
+      el("span", { text: `${p.heroStatLabel} · ${p.heroSub}` }),
+    ]),
+    el("div", { class: "inst-links" }, [jump, modalBtn])
   );
 }
 
 /* ---------------------------------------------------------------------------
-   About, Journey, Capabilities, Footer
+   Metrics, Bento About, HSMS Byte Inspector, Timeline, Capabilities, Footer
    --------------------------------------------------------------------------- */
 function renderProof() {
   document.getElementById("proof-grid").replaceChildren(
     ...PROFILE.proofPoints.map((m) =>
-      el("div", { class: "proof-item" }, [
+      el("div", { class: "metric-cell reveal" }, [
         el("dt", { text: m.label }),
         el("dd", {}, [
           document.createTextNode(m.value),
-          el("span", { class: "proof-sub", text: m.sub }),
+          el("span", { class: "metric-sub", text: m.sub }),
         ]),
       ])
     )
   );
 }
 
-function renderAbout() {
+const HSMS_SEGMENTS = [
+  { bytes: "4 Bytes", name: "Message Length", desc: "大端无符号整数标明后续帧总长度。先用 ReadExactlyAsync 读满 4B 并校验边界，彻底消除 TCP 粘包与半包问题。" },
+  { bytes: "2 Bytes", name: "Session ID", desc: "识别当前机台会话编号。SemiBond-MES 为每台 TCB 机台分配独立 Bulkhead 会话，单机断链不影响全局。" },
+  { bytes: "2 Bytes", name: "Stream / Func", desc: "定义 SECS-II 指令语义（如 S1F3 状态问询、S6F11 事件上报、S7F5 配方回读验真、S5F1 报警推送）。" },
+  { bytes: "4 Bytes", name: "SystemBytes", desc: "全双工并发事务配对键。通过 ConcurrentDictionary<uint, TaskCompletionSource> 在主动推送流中精准匹配对应应答。" },
+  { bytes: "N Bytes", name: "SECS-II Body", desc: "从 ArrayPool<byte>.Shared 租借缓冲承载递归编码数据项，内置 MaxDepth=32 防止畸形帧爆栈，finally 立即归还消除 GC。" },
+];
+
+function renderAboutBento() {
   document.getElementById("about-prose").replaceChildren(
-    ...PROFILE.about.intro.map((text) => el("p", { text }))
+    ...PROFILE.about.intro.map((t) => el("p", { text: t }))
   );
 
   document.getElementById("principles-list").replaceChildren(
     ...PROFILE.about.principles.map((p) =>
-      el("div", { class: "principle-item" }, [
-        el("dt", { text: p.title }),
-        el("dd", { text: p.desc }),
+      el("div", {}, [el("dt", { text: p.title }), el("dd", { text: p.desc })])
+    )
+  );
+
+  document.getElementById("status-board").replaceChildren(
+    ...PROFILE.liveSystems.map((s) =>
+      el("li", {}, [
+        el("a", { href: s.href, target: "_blank", rel: "noopener noreferrer" }, [
+          el("span", { class: "sb-left" }, [
+            el("span", { class: "signal-dot", "aria-hidden": "true" }),
+            el("span", { text: s.name }),
+          ]),
+          el("span", { class: "sb-domain", text: s.domain }),
+        ]),
       ])
     )
   );
 
-  document.getElementById("tracks-stack").replaceChildren(
-    ...PROFILE.about.tracks.map((t) =>
-      el("article", { class: "track-band" }, [
-        el("h3", { text: t.title }),
-        el("p", { text: t.desc }),
-        el("div", { class: "track-anchors", text: t.anchors }),
-      ])
-    )
+  const bar = document.getElementById("hsms-bar");
+  const desc = document.getElementById("hsms-desc");
+  let activeSeg = 0;
+
+  const segBtns = HSMS_SEGMENTS.map((seg, i) =>
+    el("button", {
+      type: "button",
+      class: "hsms-seg",
+      "aria-pressed": String(i === 0),
+    }, [
+      el("span", { class: "hsms-bytes", text: seg.bytes }),
+      el("span", { class: "hsms-name", text: seg.name }),
+    ])
   );
+
+  const selectSeg = (i) => {
+    activeSeg = i;
+    segBtns.forEach((b, idx) => b.setAttribute("aria-pressed", String(idx === i)));
+    desc.textContent = HSMS_SEGMENTS[i].desc;
+  };
+  segBtns.forEach((b, i) => b.addEventListener("click", () => selectSeg(i)));
+  bar.replaceChildren(...segBtns);
+  selectSeg(activeSeg);
 }
 
 function renderJourney() {
   document.getElementById("timeline-list").replaceChildren(
     ...PROFILE.timeline.map((item) =>
-      el("li", { class: "timeline-item reveal-on-scroll" }, [
-        el("span", { class: "timeline-period", text: item.period }),
-        el("div", { class: "timeline-body" }, [
-          el("h3", { text: item.title }),
-          el("p", { class: "timeline-place", text: item.place }),
-          el("p", { class: "timeline-desc", text: item.desc }),
-        ]),
+      el("li", { class: "tl-card reveal" }, [
+        el("span", { class: "tl-period", text: item.period }),
+        el("h3", { text: item.title }),
+        el("p", { class: "tl-place", text: item.place }),
+        el("p", { class: "tl-desc", text: item.desc }),
       ])
     )
   );
@@ -277,10 +301,10 @@ function renderJourney() {
 function renderCapabilities() {
   document.getElementById("cap-grid").replaceChildren(
     ...PROFILE.capabilities.map((c) =>
-      el("section", { class: "cap-column reveal-on-scroll" }, [
+      el("section", { class: "cap-card reveal" }, [
         el("h3", { text: c.area }),
         el("p", { text: c.summary }),
-        el("ul", { class: "cap-list", role: "list" }, c.items.map((item) => el("li", { text: item }))),
+        el("ul", { class: "cap-tags", role: "list" }, c.items.map((x) => el("li", { text: x }))),
       ])
     )
   );
@@ -288,27 +312,19 @@ function renderCapabilities() {
 
 function renderFooter() {
   document.getElementById("footer-focus").textContent = `${PROFILE.roleFocus} · ${PROFILE.copyright}`;
-  const contactBtn = el("button", { type: "button", class: "btn-primary", text: "查看联系方式" });
-  contactBtn.addEventListener("click", openContactDialog);
-
+  const btn = el("button", { type: "button", class: "btn-primary", text: "查看联系方式" });
+  btn.addEventListener("click", openContactDialog);
   document.getElementById("footer-links").replaceChildren(
-    el("a", {
-      href: PROFILE.github,
-      target: "_blank",
-      rel: "noopener noreferrer",
-      class: "btn-ghost",
-      text: "GitHub 主页",
-    }),
-    contactBtn
+    el("a", { href: PROFILE.github, target: "_blank", rel: "noopener noreferrer", class: "btn-glass", text: "GitHub 主页" }),
+    btn
   );
 }
 
 /* ---------------------------------------------------------------------------
-   Featured Work: Filter bar + Alternating Case Studies
+   Spotlight Project Plates (Dual-mode: Live Canvas Curve / SVG Blueprint)
    --------------------------------------------------------------------------- */
 function renderFilterBar() {
-  const bar = document.getElementById("filter-bar");
-  bar.replaceChildren(
+  document.getElementById("filter-bar").replaceChildren(
     ...PROFILE.filters.map((f) => {
       const btn = el("button", {
         type: "button",
@@ -331,7 +347,13 @@ function applyFilter(filterId) {
   withViewTransition(() => renderShowcase());
 }
 
+function clearPlateControllers() {
+  plateControllers.forEach((ctrl) => ctrl.destroy());
+  plateControllers.clear();
+}
+
 function renderShowcase() {
+  clearPlateControllers();
   const container = document.getElementById("showcase-list");
   const visible =
     activeFilter === "all"
@@ -339,64 +361,99 @@ function renderShowcase() {
       : PROFILE.projects.filter((p) => p.categories.includes(activeFilter));
 
   container.replaceChildren(
-    ...visible.map((p, index) => {
-      const article = el("article", {
-        id: `case-${p.id}`,
-        class: `showcase-item${index % 2 === 1 ? " is-reversed" : ""} reveal-on-scroll`,
-        style: `view-transition-name: case-${p.id}`,
+    ...visible.map((p) => {
+      const plate = el("article", {
+        id: `plate-${p.id}`,
+        class: "plate reveal",
+        style: `view-transition-name: plate-${p.id}`,
       });
 
-      const badge = el("span", { class: `kind-badge${p.isLive ? "" : " is-intern"}` }, [
-        p.isLive ? el("span", { class: "live-dot", "aria-hidden": "true" }) : null,
+      const visualSlot = el("div", { class: "plate-visual" });
+      let currentMode = "curve";
+
+      const mountMode = (mode) => {
+        currentMode = mode;
+        const oldCtrl = plateControllers.get(p.id);
+        if (oldCtrl) {
+          oldCtrl.destroy();
+          plateControllers.delete(p.id);
+        }
+
+        if (mode === "curve") {
+          const canvas = el("canvas", {
+            class: "plate-canvas",
+            "aria-label": `${p.name} 交互式曲线与指标视图，鼠标悬停查看数据`,
+          });
+          visualSlot.replaceChildren(canvas);
+          if (canvas.isConnected) {
+            plateControllers.set(p.id, mountTelemetryCanvas(canvas, p.id, { paused: heroPaused }));
+          }
+        } else {
+          const wrap = el("div", {
+            class: "plate-svg-wrap",
+            role: "button",
+            tabindex: "0",
+            "aria-label": `放大查看 ${p.name} 系统架构细解`,
+            html: renderArchitectureSvg(p.id, "plate"),
+          });
+          wrap.addEventListener("click", () => openProjectDialog(p));
+          wrap.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openProjectDialog(p);
+            }
+          });
+          visualSlot.replaceChildren(wrap);
+        }
+      };
+
+      const curveBtn = el("button", { type: "button", "aria-pressed": "true", text: "实时曲线" });
+      const archBtn = el("button", { type: "button", "aria-pressed": "false", text: "架构蓝图" });
+      curveBtn.addEventListener("click", () => {
+        if (currentMode === "curve") return;
+        curveBtn.setAttribute("aria-pressed", "true");
+        archBtn.setAttribute("aria-pressed", "false");
+        mountMode("curve");
+      });
+      archBtn.addEventListener("click", () => {
+        if (currentMode === "arch") return;
+        curveBtn.setAttribute("aria-pressed", "false");
+        archBtn.setAttribute("aria-pressed", "true");
+        mountMode("arch");
+      });
+
+      const badge = el("span", { class: `kind-chip${p.isLive ? "" : " is-intern"}` }, [
+        p.isLive ? el("span", { class: "signal-dot", "aria-hidden": "true" }) : null,
         el("span", { text: p.kindLabel }),
       ]);
 
-      const bench = p.benchmarks
-        ? el("div", { class: "bench-strip", "aria-label": "实测性能前后对比" }, [
-            el("div", { class: "bench-legend", "aria-hidden": "true" }, [
-              el("span", {}, [el("span", { class: "legend-dot is-before" }), document.createTextNode("优化前")]),
-              el("span", {}, [el("span", { class: "legend-dot is-after" }), document.createTextNode("优化后")]),
-            ]),
-            ...p.benchmarks.map((b) =>
-              el("div", { class: "bench-row" }, [
-                el("div", { class: "bench-head" }, [
-                  el("span", { text: b.label }),
-                  el("strong", { text: `${b.before} → ${b.after} (${b.gain})` }),
-                ]),
-                el("div", { class: "bench-track", "aria-hidden": "true" }, [
-                  b.inverse
-                    ? el("div", { class: "bench-fill-before", style: `inline-size: ${b.beforePct}%` })
-                    : null,
-                  el("div", { class: "bench-fill-after", style: `inline-size: ${b.pct}%` }),
-                  !b.inverse
-                    ? el("div", { class: "bench-fill-before", style: `inline-size: ${b.beforePct}%` })
-                    : null,
-                ]),
-              ])
-            ),
-          ])
-        : null;
+      const stage = el("div", { class: "plate-stage" }, [
+        el("div", { class: "plate-stage-bar" }, [
+          el("div", { class: "plate-stage-left" }, [badge, el("span", { class: "plate-period", text: p.period })]),
+          el("div", { class: "mode-switch", role: "group", "aria-label": "切换视图" }, [curveBtn, archBtn]),
+        ]),
+        visualSlot,
+      ]);
 
-      const linkNodes = [];
-      const deepBtn = el("button", { type: "button", class: "text-action", text: "展开架构细解" });
+      const actions = [];
+      const deepBtn = el("button", { type: "button", class: "btn-primary", text: "架构深挖" });
       deepBtn.addEventListener("click", () => openProjectDialog(p));
-      linkNodes.push(deepBtn);
-
+      actions.push(deepBtn);
       if (p.liveUrl) {
-        linkNodes.push(
+        actions.push(
           el("a", {
-            class: "text-action",
+            class: "btn-glass",
             href: p.liveUrl,
             target: "_blank",
             rel: "noopener noreferrer",
-            text: `线上演示（${p.liveUrl.replace("https://", "")}）`,
+            text: "打开线上",
           })
         );
       }
       if (p.repoUrl) {
-        linkNodes.push(
+        actions.push(
           el("a", {
-            class: "text-action",
+            class: "link-subtle",
             href: p.repoUrl,
             target: "_blank",
             rel: "noopener noreferrer",
@@ -404,48 +461,34 @@ function renderShowcase() {
           })
         );
       } else if (p.privateNote) {
-        linkNodes.push(el("span", { class: "private-note", text: p.privateNote }));
+        actions.push(el("span", { class: "private-note", text: p.privateNote }));
       }
 
-      const copyCol = el("div", { class: "showcase-copy" }, [
-        el("div", { class: "showcase-top" }, [badge, el("span", { class: "showcase-period", text: p.period })]),
-        el("h3", { text: p.name }),
-        el("p", { class: "showcase-tagline", text: p.tagline }),
-        el("p", { class: "showcase-summary", text: p.summary }),
-        el("ul", { class: "showcase-points" }, p.highlights.map((h) => el("li", { text: h }))),
-        bench,
-        el(
-          "dl",
-          { class: "showcase-metrics" },
-          p.metrics.map((m) => el("div", {}, [el("dt", { text: m.label }), el("dd", { text: m.value })]))
-        ),
-        el("div", { class: "showcase-links" }, linkNodes),
-      ]);
-
-      const diagBtn = el("button", {
-        type: "button",
-        class: "diagram-button",
-        "aria-label": `放大查看 ${p.name} 架构图与工程细解`,
-        html: renderArchitectureSvg(p.id, "case"),
-      });
-      diagBtn.addEventListener("click", () => openProjectDialog(p));
-
-      const mediaCol = el("div", { class: "showcase-media" }, [
-        diagBtn,
-        el("div", { class: "media-caption" }, [
-          el("span", { class: "stack-line", text: p.stack.slice(0, 6).join(" / ") }),
-          el("span", { class: "expand-hint", text: "点击放大" }),
+      const body = el("div", { class: "plate-body" }, [
+        el("div", { class: "plate-title-col" }, [
+          el("h3", { text: p.name }),
+          el("p", { class: "plate-tagline", text: p.tagline }),
+          el("p", { class: "plate-summary", text: p.summary }),
+          el("ul", { class: "plate-stack", role: "list" }, p.stack.map((s) => el("li", { text: s }))),
+        ]),
+        el("div", { class: "plate-right-col" }, [
+          el("dl", { class: "plate-kpis" }, p.metrics.map((m) => el("div", {}, [el("dt", { text: m.label }), el("dd", { text: m.value })]))),
+          el("ul", { class: "plate-points" }, p.highlights.map((h) => el("li", { text: h }))),
+          el("div", { class: "plate-actions" }, actions),
         ]),
       ]);
 
-      article.append(copyCol, mediaCol);
-      return article;
+      plate.append(stage, body);
+      requestAnimationFrame(() => {
+        if (plate.isConnected) mountMode("curve");
+      });
+      return plate;
     })
   );
 }
 
 /* ---------------------------------------------------------------------------
-   Modals (Project Deep-Dive & Contact)
+   Modals & Ctrl+K Command Palette
    --------------------------------------------------------------------------- */
 function openProjectDialog(project) {
   const dialog = document.getElementById("project-dialog");
@@ -463,40 +506,23 @@ function openProjectDialog(project) {
     )
   );
 
-  const footNodes = [];
+  const foot = [];
   if (project.liveUrl) {
-    footNodes.push(
-      el("a", {
-        class: "btn-primary",
-        href: project.liveUrl,
-        target: "_blank",
-        rel: "noopener noreferrer",
-        text: "打开线上演示",
-      })
-    );
+    foot.push(el("a", { class: "btn-primary", href: project.liveUrl, target: "_blank", rel: "noopener noreferrer", text: "打开线上演示" }));
   }
   if (project.repoUrl) {
-    footNodes.push(
-      el("a", {
-        class: "btn-ghost",
-        href: project.repoUrl,
-        target: "_blank",
-        rel: "noopener noreferrer",
-        text: "访问 GitHub 仓库",
-      })
-    );
+    foot.push(el("a", { class: "btn-glass", href: project.repoUrl, target: "_blank", rel: "noopener noreferrer", text: "GitHub 仓库" }));
   } else if (project.privateNote) {
-    footNodes.push(el("span", { class: "private-note", text: project.privateNote }));
+    foot.push(el("span", { class: "private-note", text: project.privateNote }));
   }
-  document.getElementById("project-dialog-foot").replaceChildren(...footNodes);
-
+  document.getElementById("project-dialog-foot").replaceChildren(...foot);
   dialog.showModal();
 }
 
 function openContactDialog() {
   const dialog = document.getElementById("contact-dialog");
-  const copyEmailBtn = el("button", { type: "button", class: "contact-copy-btn", text: "复制" });
-  copyEmailBtn.addEventListener("click", async () => {
+  const copyBtn = el("button", { type: "button", class: "contact-copy", text: "复制" });
+  copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(PROFILE.email);
       showToast("已复制邮箱地址");
@@ -506,93 +532,188 @@ function openContactDialog() {
   });
 
   document.getElementById("contact-dialog-body").replaceChildren(
-    el("div", { class: "contact-rows" }, [
-      el("div", { class: "contact-row" }, [
+    el("div", { class: "contact-list" }, [
+      el("div", { class: "contact-item" }, [
         el("span", { text: "GitHub" }),
         el("a", { href: PROFILE.github, target: "_blank", rel: "noopener noreferrer", text: PROFILE.githubLabel }),
       ]),
-      el("div", { class: "contact-row" }, [
+      el("div", { class: "contact-item" }, [
         el("span", { text: PROFILE.emailIsPlaceholder ? "邮箱（占位）" : "邮箱" }),
         el("div", { style: "display:flex;align-items:center;gap:8px" }, [
           el("strong", { text: PROFILE.email }),
-          copyEmailBtn,
+          copyBtn,
         ]),
       ]),
-      el("div", { class: "contact-row" }, [
+      el("div", { class: "contact-item" }, [
         el("span", { text: "常驻地" }),
         el("span", { text: PROFILE.location }),
       ]),
       ...PROFILE.liveSystems.map((s) =>
-        el("div", { class: "contact-row" }, [
+        el("div", { class: "contact-item" }, [
           el("span", { text: s.name }),
           el("a", { href: s.href, target: "_blank", rel: "noopener noreferrer", text: s.domain }),
         ])
       ),
     ])
   );
-
   dialog.showModal();
 }
 
-/* ---------------------------------------------------------------------------
-   Progressive Enhancements: Sticky Header Fallback + Theme Toggle
-   --------------------------------------------------------------------------- */
-function initStickyHeaderFallback() {
-  if (CSS.supports?.("container-type", "scroll-state")) return;
-  const headerWrap = document.querySelector(".header-sticky-sentinel");
-  if (!headerWrap) return;
-  const onScroll = () => {
-    headerWrap.classList.toggle("is-stuck", window.scrollY > 12);
+function initCommandPalette() {
+  const dialog = document.getElementById("cmd-dialog");
+  const input = document.getElementById("cmd-input");
+  const list = document.getElementById("cmd-list");
+  const openBtn = document.getElementById("open-cmd-btn");
+
+  const commands = [
+    ...PROFILE.projects.map((p) => ({
+      title: `查看 ${p.name}`,
+      tag: p.kindLabel,
+      keys: `${p.name} ${p.tagline} ${p.stack.join(" ")}`.toLowerCase(),
+      run: () => {
+        applyFilter("all");
+        setTimeout(() => document.getElementById(`plate-${p.id}`)?.scrollIntoView({ behavior: "smooth" }), 80);
+      },
+    })),
+    ...PROFILE.projects.map((p) => ({
+      title: `架构深挖：${p.name}`,
+      tag: "弹窗",
+      keys: `架构 蓝图 细解 ${p.name}`.toLowerCase(),
+      run: () => openProjectDialog(p),
+    })),
+    { title: "跳转到「我是如何做工程的」", tag: "Bento", keys: "关于 背景 hsms 字节 软著", run: () => document.getElementById("about").scrollIntoView({ behavior: "smooth" }) },
+    { title: "跳转到「研发轨迹」", tag: "时间轴", keys: "经历 轨迹 实习 2025 2026", run: () => document.getElementById("journey").scrollIntoView({ behavior: "smooth" }) },
+    { title: "跳转到「技术全景」", tag: "栈", keys: "技术栈 能力 java .net ai", run: () => document.getElementById("capabilities").scrollIntoView({ behavior: "smooth" }) },
+    { title: "打开联系方式与线上系统", tag: "联系", keys: "联系 邮箱 github 演示", run: openContactDialog },
+    { title: "切换深色 / 浅色主题", tag: "外观", keys: "主题 深色 浅色 dark light", run: () => document.getElementById("theme-toggle").click() },
+  ];
+
+  let selectedIdx = 0;
+  let visible = commands;
+
+  const render = () => {
+    const q = input.value.trim().toLowerCase();
+    visible = q ? commands.filter((c) => c.title.toLowerCase().includes(q) || c.keys.includes(q)) : commands;
+    selectedIdx = Math.min(selectedIdx, Math.max(0, visible.length - 1));
+    list.replaceChildren(
+      ...visible.map((c, i) => {
+        const b = el("button", {
+          type: "button",
+          role: "option",
+          class: i === selectedIdx ? "is-selected" : "",
+        }, [el("span", { text: c.title }), el("span", { class: "cmd-tag", text: c.tag })]);
+        b.addEventListener("click", () => {
+          closeDialogSmoothly(dialog);
+          c.run();
+        });
+        return el("li", {}, [b]);
+      })
+    );
   };
-  window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+
+  const open = () => {
+    input.value = "";
+    selectedIdx = 0;
+    render();
+    dialog.showModal();
+    input.focus();
+  };
+
+  openBtn.addEventListener("click", open);
+  input.addEventListener("input", () => { selectedIdx = 0; render(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" && visible.length) {
+      e.preventDefault();
+      selectedIdx = (selectedIdx + 1) % visible.length;
+      render();
+    } else if (e.key === "ArrowUp" && visible.length) {
+      e.preventDefault();
+      selectedIdx = (selectedIdx - 1 + visible.length) % visible.length;
+      render();
+    } else if (e.key === "Enter" && visible[selectedIdx]) {
+      e.preventDefault();
+      closeDialogSmoothly(dialog);
+      visible[selectedIdx].run();
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (dialog.open) closeDialogSmoothly(dialog);
+      else open();
+    }
+  });
+
+  wireDialog(dialog, null);
 }
 
+/* ---------------------------------------------------------------------------
+   Theme Toggle (syncs canvas redraws immediately!) + Scroll Spy Nav
+   --------------------------------------------------------------------------- */
 function initThemeToggle() {
   const meta = document.querySelector('meta[name="color-scheme"]');
   const btn = document.getElementById("theme-toggle");
-  const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
-  const getStored = () => {
-    try {
-      const v = localStorage.getItem("color-scheme");
-      return v === "light" || v === "dark" ? v : null;
-    } catch {
-      return null;
-    }
+  const redrawAll = () => {
+    requestAnimationFrame(() => {
+      heroCtrl?.redraw();
+      plateControllers.forEach((c) => c.redraw());
+    });
   };
 
   btn.addEventListener("click", () => {
-    const rendered = getStored() || (systemDark.matches ? "dark" : "light");
+    const rendered = meta.content === "light" ? "light" : "dark";
     const target = rendered === "dark" ? "light" : "dark";
-    const systemScheme = systemDark.matches ? "dark" : "light";
-    const nextStored = target === systemScheme ? null : target;
     try {
-      if (nextStored) localStorage.setItem("color-scheme", nextStored);
-      else localStorage.removeItem("color-scheme");
+      localStorage.setItem("color-scheme", target);
     } catch {}
-    meta.content = nextStored ?? "light dark";
+    meta.content = target;
+    redrawAll();
     showToast(target === "dark" ? "已切换为深色主题" : "已切换为浅色主题");
   });
 
   window.addEventListener("storage", (e) => {
-    if (e.key === "color-scheme") {
-      meta.content = e.newValue === "light" || e.newValue === "dark" ? e.newValue : "light dark";
+    if (e.key === "color-scheme" && (e.newValue === "light" || e.newValue === "dark")) {
+      meta.content = e.newValue;
+      redrawAll();
     }
   });
 }
 
+function initScrollSpy() {
+  const links = [...document.querySelectorAll(".nav-links a[data-nav]")];
+  const map = new Map(links.map((a) => [a.dataset.nav, a]));
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting) {
+          links.forEach((a) => a.classList.remove("is-active"));
+          map.get(e.target.id)?.classList.add("is-active");
+        }
+      }
+    },
+    { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+  );
+  ["work", "about", "journey", "capabilities"].forEach((id) => {
+    const sec = document.getElementById(id);
+    if (sec) io.observe(sec);
+  });
+}
+
 /* Bootstrap */
+initSpotlight();
 renderHero();
 renderProof();
-renderAbout();
 renderFilterBar();
 renderShowcase();
+renderAboutBento();
 renderJourney();
 renderCapabilities();
 renderFooter();
 wireDialog(document.getElementById("project-dialog"), document.getElementById("close-project-dialog"));
 wireDialog(document.getElementById("contact-dialog"), document.getElementById("close-contact-dialog"));
 document.getElementById("open-contact-btn").addEventListener("click", openContactDialog);
-initStickyHeaderFallback();
+initCommandPalette();
 initThemeToggle();
+initScrollSpy();
