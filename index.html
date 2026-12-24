@@ -15,15 +15,17 @@
   <meta name="description" content="梁远文个人工程作品集：覆盖半导体先进封装 EAP/Fab-MES（SemiBond-MES）、精密伺服压装上位机（PressFit-Master）、高并发多智能体微服务（智问学伴）与企业级 OMS 订单售后实习项目。">
   <title>梁远文 | 工程作品集</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D1728' stroke='%235AA8FF' stroke-width='1.5'/%3E%3Ctext x='16' y='21.5' font-family='sans-serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23F2F6FC'%3E%E6%A2%81%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=5">
+  <link rel="stylesheet" href="./styles.css?v=6">
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"></div>
   <a href="#main-content" class="skip-link visually-hidden">跳转到正文</a>
 
-  <!-- Ambient optical backdrop (subtle, compositor-only) -->
+  <!-- Ambient optical backdrop (subtle drifting orbs + dot grid, compositor-only) -->
   <div class="ambient-layer" aria-hidden="true">
     <div class="ambient-grid"></div>
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
     <div class="ambient-glow"></div>
   </div>
 
@@ -236,8 +238,13 @@
     <ul class="cmd-list" id="cmd-list" role="listbox" aria-label="快速跳转选项"></ul>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <svg class="toast-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12.5 9.8 17 19 7"/>
+    </svg>
+    <span id="toast-text"></span>
+  </div>
 
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>

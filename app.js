@@ -1,6 +1,18 @@
-import { PROFILE } from "./data/profile.js?v=5";
-import { renderArchitectureSvg } from "./diagrams.js?v=5";
-import { mountTelemetryCanvas } from "./telemetry.js?v=5";
+import { PROFILE } from "./data/profile.js?v=6";
+import { renderArchitectureSvg } from "./diagrams.js?v=6";
+import { mountTelemetryCanvas } from "./telemetry.js?v=6";
+import {
+  initOpticalTilt,
+  initMagneticButtons,
+  createSlidingPill,
+  initMetricCounters,
+  initScrollReveals,
+  initAmbientLight,
+} from "./motion.js?v=6";
+
+let navPill = null;
+let consolePill = null;
+let filterPill = null;
 
 let activeHeroId = PROFILE.projects[0].id;
 let activeFilter = "all";
@@ -26,8 +38,11 @@ function el(tag, attrs = {}, children = []) {
 
 function showToast(msg) {
   const t = document.getElementById("toast");
-  if (!t) return;
-  t.textContent = msg;
+  const txt = document.getElementById("toast-text");
+  if (!t || !txt) return;
+  txt.textContent = msg;
+  t.classList.remove("is-visible");
+  void t.offsetWidth;
   t.classList.add("is-visible");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove("is-visible"), 2200);
@@ -101,29 +116,7 @@ function wireDialog(dialog, closeBtn) {
    Subtle mouse-tracking ambient spotlight + card specular sheen
    --------------------------------------------------------------------------- */
 function initSpotlight() {
-  if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return;
-  let raf = 0;
-  let nx = 72;
-  let ny = 26;
-  window.addEventListener("pointermove", (e) => {
-    nx = (e.clientX / window.innerWidth) * 100;
-    ny = (e.clientY / window.innerHeight) * 100;
-    if (!raf) {
-      raf = requestAnimationFrame(() => {
-        document.documentElement.style.setProperty("--spot-x", `${nx.toFixed(1)}%`);
-        document.documentElement.style.setProperty("--spot-y", `${ny.toFixed(1)}%`);
-        raf = 0;
-      });
-    }
-  }, { passive: true });
-
-  document.addEventListener("pointermove", (e) => {
-    const card = e.target.closest?.(".instrument-panel, .bento-tile");
-    if (!card) return;
-    const r = card.getBoundingClientRect();
-    card.style.setProperty("--card-x", `${((e.clientX - r.left) / r.width) * 100}%`);
-    card.style.setProperty("--card-y", `${((e.clientY - r.top) / r.height) * 100}%`);
-  }, { passive: true });
+  initAmbientLight();
 }
 
 async function copyTextWithFeedback(btn, value, label) {
@@ -239,6 +232,7 @@ function renderHero() {
 
   heroCtrl = mountTelemetryCanvas(document.getElementById("hero-canvas"), activeHeroId, { paused: heroPaused });
   updateHeroFoot(activeHeroId);
+  consolePill = createSlidingPill(tabBar, 'button[role="tab"]', 'button[aria-selected="true"]', "glide-pill glide-pill-surface");
 
   const selectTab = (id, moveFocus = false) => {
     if (id === activeHeroId) return;
@@ -249,6 +243,7 @@ function renderHero() {
       b.toggleAttribute("focusgroupstart", sel);
       if (sel && moveFocus) b.focus();
     });
+    consolePill?.update();
     heroCtrl?.setProject(id);
     updateHeroFoot(id);
   };
@@ -406,7 +401,8 @@ function renderFooter() {
    Spotlight Project Plates (Dual-mode: Live Canvas Curve / SVG Blueprint)
    --------------------------------------------------------------------------- */
 function renderFilterBar() {
-  document.getElementById("filter-bar").replaceChildren(
+  const bar = document.getElementById("filter-bar");
+  bar.replaceChildren(
     ...PROFILE.filters.map((f) => {
       const btn = el("button", {
         type: "button",
@@ -418,6 +414,7 @@ function renderFilterBar() {
       return btn;
     })
   );
+  filterPill = createSlidingPill(bar, "button", 'button[aria-pressed="true"]', "glide-pill glide-pill-solid");
 }
 
 function applyFilter(filterId) {
@@ -426,6 +423,7 @@ function applyFilter(filterId) {
   document.querySelectorAll("#filter-bar button").forEach((b) => {
     b.setAttribute("aria-pressed", String(b.dataset.filter === filterId));
   });
+  filterPill?.update();
   withViewTransition(() => renderShowcase());
 }
 
@@ -496,13 +494,13 @@ function renderShowcase() {
         if (currentMode === "curve") return;
         curveBtn.setAttribute("aria-pressed", "true");
         archBtn.setAttribute("aria-pressed", "false");
-        mountMode("curve");
+        withViewTransition(() => mountMode("curve"));
       });
       archBtn.addEventListener("click", () => {
         if (currentMode === "arch") return;
         curveBtn.setAttribute("aria-pressed", "false");
         archBtn.setAttribute("aria-pressed", "true");
-        mountMode("arch");
+        withViewTransition(() => mountMode("arch"));
       });
 
       const badge = el("span", { class: `kind-chip${p.isLive ? "" : " is-intern"}` }, [
@@ -789,14 +787,18 @@ function initThemeToggle() {
 }
 
 function initScrollSpy() {
-  const links = [...document.querySelectorAll(".nav-links a[data-nav]")];
+  const nav = document.querySelector(".nav-links");
+  const links = [...nav.querySelectorAll("a[data-nav]")];
   const map = new Map(links.map((a) => [a.dataset.nav, a]));
+  navPill = createSlidingPill(nav, "a[data-nav]", "a.is-active", "glide-pill");
+
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
         if (e.isIntersecting) {
           links.forEach((a) => a.classList.remove("is-active"));
           map.get(e.target.id)?.classList.add("is-active");
+          navPill?.update();
         }
       }
     },
@@ -824,3 +826,7 @@ document.getElementById("open-contact-btn").addEventListener("click", openContac
 initCommandPalette();
 initThemeToggle();
 initScrollSpy();
+initOpticalTilt("#hero-instrument");
+initMagneticButtons(".btn-primary, .nav-cta");
+initMetricCounters();
+initScrollReveals();
