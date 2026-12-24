@@ -12,10 +12,10 @@
       }
     } catch (_) {}
   </script>
-  <meta name="description" content="梁远文个人工程作品集：覆盖半导体先进封装 EAP/Fab-MES（SemiBond-MES）、精密伺服压装上位机（PressFit-Master）、高并发多智能体微服务（智问学伴）与企业级 OMS 订单售后实习项目。">
-  <title>梁远文 | 工程作品集</title>
+  <meta name="description" content="深入了解梁远文：从导师横向螺蛳粉电商数字化转型 OMS 中台，到 2C8G 1,141 QPS 多智能体微服务（智问学伴），再到伺服压装上位机（PressFit-Master）与半导体封装 EAP/MES（SemiBond-MES）。">
+  <title>深入了解梁远文 | 工程手记与系统构建</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D1728' stroke='%235AA8FF' stroke-width='1.5'/%3E%3Ctext x='16' y='21.5' font-family='sans-serif' font-size='14' font-weight='700' text-anchor='middle' fill='%23F2F6FC'%3E%E6%A2%81%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./styles.css?v=8">
+  <link rel="stylesheet" href="./styles.css?v=9">
 </head>
 <body>
   <div class="scroll-progress" aria-hidden="true"></div>
@@ -36,10 +36,10 @@
       </a>
 
       <nav class="nav-links" aria-label="主导航">
-        <a href="#work" data-nav="work">作品</a>
-        <a href="#about" data-nav="about">关于</a>
-        <a href="#journey" data-nav="journey">轨迹</a>
-        <a href="#capabilities" data-nav="capabilities">能力</a>
+        <a href="#work" data-nav="work">代表系统</a>
+        <a href="#stories" data-nav="stories">工程手记</a>
+        <a href="#about" data-nav="about">深入了解</a>
+        <a href="#journey" data-nav="journey">成长轨迹</a>
       </nav>
 
       <div class="nav-actions">
@@ -69,15 +69,15 @@
         <div class="hero-copy">
           <div class="availability-pill">
             <span class="signal-dot" aria-hidden="true"></span>
-            <span>3 套工业与云端系统持续在线运行</span>
+            <span>深入了解我 · 3 套上线系统 + 1 段电商转型横向课题</span>
           </div>
 
           <h1 class="hero-title" id="hero-headline"></h1>
           <p class="hero-lead" id="hero-lead"></p>
 
           <div class="hero-actions">
-            <a href="#work" class="btn-primary">探索代表作品</a>
-            <button type="button" class="btn-glass" id="hero-contact-btn">联系方式与源码</button>
+            <a href="#work" class="btn-primary">看看我做过什么</a>
+            <a href="#stories" class="btn-glass">读读踩坑手记</a>
           </div>
         </div>
 
@@ -119,12 +119,23 @@
       </div>
     </section>
 
+    <!-- Engineering War Stories (Personal Depth & Real Lessons) -->
+    <section class="section" id="stories" aria-labelledby="stories-heading">
+      <div class="container">
+        <div class="section-head-simple">
+          <h2 id="stories-heading">三个让我真正变强的瞬间</h2>
+          <p class="section-desc">比技能清单更能说明一个人怎么思考的，通常是那些真正疼过、查过、改过来的瞬间。</p>
+        </div>
+        <div class="stories-grid" id="stories-grid"></div>
+      </div>
+    </section>
+
     <!-- Asymmetric Bento About & Protocol Craft Grid -->
     <section class="section" id="about" aria-labelledby="about-heading">
       <div class="container">
         <div class="section-head-simple">
-          <h2 id="about-heading">我是如何做工程的</h2>
-          <p class="section-desc">不堆概念 Demo，从协议字节、并发模型到容灾回滚跑通完整闭环。</p>
+          <h2 id="about-heading">深入了解我的工程方式</h2>
+          <p class="section-desc">不堆概念 Demo，从业务痛点、协议字节、并发模型到容灾回滚跑通完整闭环。</p>
         </div>
 
         <div class="bento-grid">
@@ -167,8 +178,8 @@
     <section class="section" id="journey" aria-labelledby="journey-heading">
       <div class="container">
         <div class="section-head-simple">
-          <h2 id="journey-heading">研发轨迹</h2>
-          <p class="section-desc">2025.10 至 2026.12，从企业 OMS 实习切入分布式性能调优与半导体 EAP 协议研发。</p>
+          <h2 id="journey-heading">成长轨迹</h2>
+          <p class="section-desc">从导师横向螺蛳粉电商数字化转型切入，一路走向云端高并发调优、伺服压装与半导体 EAP 协议研发。</p>
         </div>
 
         <ol class="horiz-timeline" id="timeline-list"></ol>
@@ -176,13 +187,25 @@
     </section>
 
     <!-- Capabilities Matrix -->
-    <section class="section section-last" id="capabilities" aria-labelledby="cap-heading">
+    <section class="section" id="capabilities" aria-labelledby="cap-heading">
       <div class="container">
         <div class="section-head-simple">
           <h2 id="cap-heading">技术全景</h2>
         </div>
 
         <div class="cap-grid" id="cap-grid"></div>
+      </div>
+    </section>
+
+    <!-- Native Zero-JS Accordion: Interviewer Quick Q&A -->
+    <section class="section section-last" id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-head-simple">
+          <h2 id="faq-heading">如果你是面试官，可能想先问这些</h2>
+          <p class="section-desc">提前把最常被追问的业务边界、踩坑过程与核验方式放在这里，点开即可查看。</p>
+        </div>
+
+        <div class="faq-list" id="faq-list"></div>
       </div>
     </section>
   </main>
@@ -243,6 +266,6 @@
     <span id="toast-text"></span>
   </div>
 
-  <script type="module" src="./app.js?v=8"></script>
+  <script type="module" src="./app.js?v=9"></script>
 </body>
 </html>

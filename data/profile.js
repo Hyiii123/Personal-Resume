@@ -6,8 +6,8 @@
 export const PROFILE = {
   name: "梁远文",
   monogram: "LY",
-  headline: "从工厂底层协议，到云端高并发系统。",
-  lead: "全栈与工业软件研发工程师。一方面从零手写 SEMI SECS/GEM、Modbus TCP 与西门子 S7 异步驱动，构建半导体与伺服压装在线测控平台；另一方面做过企业级 OMS 售后链路实习，也把多智能体微服务集群在 2C8G 单机压到了 1,141 QPS 与亚百毫秒延迟。",
+  headline: "从一碗螺蛳粉的电商转型，到芯片封装协议与高并发云端。",
+  lead: "我是梁远文。比起把履历压缩成一页冰冷的表格，我更希望你在这里看见我是怎么把问题一步步拆开的：在导师横向课题里参与螺蛳粉电商平台的数字化转型，也在 2C8G 云服务器上做过 1,141 QPS 的多智能体集群，还脱开黑盒库手写过 Modbus、西门子 S7 和半导体 SECS/GEM 协议。",
   availability: "持续构建真实可运行系统",
   github: "https://github.com/Hyiii123",
   githubLabel: "github.com/Hyiii123",
@@ -47,8 +47,9 @@ export const PROFILE = {
 
   about: {
     intro: [
-      "相比停留在概念 Demo 或调包演示，我更享受把一套系统从协议字节、并发模型、数据一致性一直打磨到线上稳定运行的完整过程。",
-      "写工业软件时，我坚持脱离黑盒商业库直面 TCP 粘包、看门狗抢锁、断网零丢账和 FDC 过程算法；做后端与 AI 平台时，我更关注真实的压测瓶颈、缓存雪崩边界、慢 SQL 与可复核的推理链路。"
+      "我的工程路径并不是一开始就画好的直线：最早是在导师横向课题里接触一家螺蛳粉电商企业的数字化转型，第一次发现「真实生意比 Demo 难得多」——小程序申请、运营手工建单和聚水潭云仓只要有一个环节状态错位，财务和仓库就得熬夜对账。",
+      "后来我一边把分布式微服务与 AI 多智能体系统压到极限（2C8G 单机纯动态 1,141 QPS、55 接口全进亚百毫秒），一边往更底层的工业控制走：手写 Modbus TCP、西门子 S7 与半导体 SEMI E37/E5/E30 协议栈，自己做物理仿真、3D 孪生、断网补传与质检算法。",
+      "跨过电商、云端与工厂现场之后，我越来越确认自己的核心偏好：不爱停留在调包拼界面，喜欢搞清楚字节怎么走、锁在哪儿竞争、异常怎么自愈，再把整套系统稳稳部署到线上让人真的能点开用。"
     ],
     principles: [
       {
@@ -61,7 +62,7 @@ export const PROFILE = {
       },
       {
         title: "断网与故障也是常态",
-        desc: "工业端边用 SQLite WAL 严格 FIFO 补传兜底，云端多智能体用 Semaphore 熔断与规则降级隔离外部 LLM 抖动。"
+        desc: "工业端边用 SQLite WAL 严格 FIFO 补传兜底，云端用熔断降级隔离 LLM 抖动，电商中台用幂等和 MQ 兜住外部云仓超时。"
       }
     ],
     tracks: [
@@ -84,10 +85,10 @@ export const PROFILE = {
   },
 
   filters: [
-    { id: "all", label: "全部作品" },
+    { id: "all", label: "全部经历" },
     { id: "industrial", label: "工业软件与 EAP" },
     { id: "backend-ai", label: "后端与 AI" },
-    { id: "internship", label: "企业实习" }
+    { id: "internship", label: "横向课题与转型" }
   ],
 
   projects: [
@@ -239,53 +240,90 @@ export const PROFILE = {
     {
       id: "oms-aftersale",
       categories: ["backend-ai", "internship"],
-      name: "OMS 订单管理系统 · 订单售后模块",
-      tagline: "企业级订单全生命周期管理与聚水潭云仓协同平台",
+      name: "螺蛳粉电商数字化转型 · OMS 订单售后中台",
+      tagline: "导师横向企业课题：把地方特色食品电商的多端售后与聚水潭云仓打通成一套闭环",
       period: "2025.10 – 2025.12",
-      kindLabel: "企业实习",
+      kindLabel: "导师横向 · 数字化转型",
       isLive: false,
-      privateNote: "企业实习私有仓库，源代码不对外公开",
+      privateNote: "横向企业项目私有仓库，本页仅脱敏展示个人负责模块与技术方案",
       heroStat: "11 测试类",
-      heroStatLabel: "TestAfterSale* 接口核验",
-      heroSub: "状态机 + RocketMQ 最终一致",
-      summary: "实习期间参与的企业级 OMS 微服务项目，覆盖订单创建、审核、履约、发货、售后与对账全生命周期。我主要负责订单售后模块后端接口研发、多系统协同同步以及接口单元测试基线验证。",
+      heroStatLabel: "TestAfterSale* 接口基线",
+      heroSub: "多端售后 · 状态机 · 聚水潭云仓",
+      summary: "依托导师横向课题参与的真实企业数字化转型项目——面向螺蛳粉电商平台，将原本分散在人工表格、小程序申请、运营审核与聚水潭云仓之间的订单与售后流程统一收敛进企业级 OMS。我负责订单售后核心链路后端开发，解决多端并发重单、非法状态跃迁与跨系统同步脱节三个核心痛点。",
       highlights: [
-        "负责手工售后创建、小程序售后提交、编辑与审核流转接口，落实分组参数校验、全局异常处理、Sa-Token 权限与 @RepeatSubmit 接口幂等",
-        "采用状态机模式维护售后单状态跃迁，防止非法越级流转，结合 ReentrantLock 独占锁特性确保并发修改数据一致性",
-        "对接 OMS 与聚水潭云仓管理系统（RemoteWaterService RPC 封装上传与更新），借助 RocketMQ 实现多系统间异步通知与最终一致性",
-        "参与编写并执行 ruoyi-basic 模块 11 个 TestAfterSale* 单元测试类，覆盖新增、移动端提交、查询、导出与云仓回传链路"
+        "【业务数字化闭环】同时承接运营后台手工售后创建、小程序用户端自助提交与审核流转，以 @Validated 分组校验、统一异常处理与 Sa-Token 权限体系替换松散手工录入",
+        "【防重与状态护城河】通过 @RepeatSubmit 挡住弱网与连点导致的重复建单；引入状态机约束售后单合法跃迁路径，结合 ReentrantLock 独占锁消除并发审核写脏",
+        "【外部云仓实时协同】通过 Dubbo RPC（RemoteWaterService）封装聚水潭云仓上传与更新接口，再由 RocketMQ 异步消息保障多系统间的最终一致与对账准确",
+        "【交付与回归基线】编写并执行 ruoyi-basic 模块 11 个 TestAfterSale* 接口单元测试类，覆盖后台/移动端增改查、Excel 导出、云仓回传与更新链路"
       ],
       metrics: [
-        { label: "实习周期", value: "2025.10 – 12" },
-        { label: "协同系统", value: "聚水潭云仓" },
-        { label: "测试覆盖", value: "11 个测试类" }
+        { label: "项目性质", value: "导师横向转型" },
+        { label: "核心对接", value: "聚水潭云仓 + MQ" },
+        { label: "测试基线", value: "11 个测试类" }
       ],
       stack: ["Spring Boot 2.7", "Spring Cloud Alibaba", "MyBatis", "MySQL 8.0", "Redis 6.2", "RocketMQ", "Dubbo RPC", "Sa-Token", "JUnit"],
-      deepDiveTitle: "OMS 订单售后与云仓协同细解",
-      deepDiveSub: "多端接入防重、状态机串行保护与跨系统异步一致",
+      deepDiveTitle: "螺蛳粉电商数字化转型 · OMS 售后中台深挖",
+      deepDiveSub: "导师横向课题背景 · 多端防重 · 状态机保护 · 聚水潭云仓协同",
       deepDivePoints: [
         {
-          title: "多端统一接入与防重边界",
-          detail: "同时服务后台运营端（/afterSale 全链路与 Excel 导出）和小程序客户端（addAfterSale / editAfterSale / queryAfterSale），在控制层通过参数分组校验与 @RepeatSubmit 拦阻网络抖动导致的重复建单。"
+          title: "为什么传统特色食品电商需要这套中台",
+          detail: "螺蛳粉等快消食品 SKU 多、线上促销波峰陡、退换补寄高频。数字化转型前的典型痛点在于小程序申请、人工客服建单与第三方云仓状态各自为政，靠 Excel 人工核销极易错单漏单。OMS 售后模块的核心目标，就是把「申请→审核→回传云仓→状态完结→财务对账」收拢为唯一可追踪的数据主线。"
         },
         {
-          title: "状态一致性与外部系统解耦",
-          detail: "售后状态变更经状态机校验合法前置状态并由 ReentrantLock 独占保护，避免并发审核产生脏状态；外部通过 RemoteWaterService 与聚水潭云仓同步售后单，并通过 RocketMQ 消息保障跨系统状态最终一致。"
+          title: "我具体守住了哪三道工程边界",
+          detail: "第一道是入口幂等（分组校验 + @RepeatSubmit 拦截重复提单）；第二道是并发状态一致性（状态机阻断越级流转 + ReentrantLock 独占锁保护审核修改）；第三道是外部依赖解耦（RemoteWaterService 对接聚水潭云仓上传/更新，配合 RocketMQ 异步通知实现最终一致性）。"
         },
         {
-          title: "说明",
-          detail: "本项目为企业实习参与的私有仓库，本页面仅脱敏展示个人负责模块的技术架构与工程实践，不公开内部文档及源代码。"
+          title: "真实项目教给我的东西",
+          detail: "这个横向项目让我第一次切身体验「业务边界和异常路径往往比 Happy Path 多十倍」。代码仓库为企业私有，本页严格脱敏展示模块架构与技术实现，不公开商业经营数据与内部源码。"
         }
       ]
+    }
+  ],
+
+  stories: [
+    {
+      kicker: "横向课题复盘",
+      title: "从螺蛳粉仓库学到的真实工程课",
+      body: "在导师的螺蛳粉电商数字化转型项目里，我第一次意识到状态机、幂等键和 RocketMQ 补偿不是背面试题用的名词：运营可能连续点两次审核、用户可能在地铁弱网重复提交售后、第三方云仓回调也可能乱序到达。把每一类「人的误操作和网络的抖动」当成正常输入去设计，才算真正开始写企业级后端。"
+    },
+    {
+      kicker: "性能攻坚实录",
+      title: "在 2C8G 小主机上压出 1,141 QPS",
+      body: "智问学伴早期压测暴露了非常真实的瓶颈：网关和下游服务各自重复做 HMAC-SHA512 验签、订单列表隐藏 20× N+1 SQL、Nacos 与文件容器因 cgroup 限额过紧陷入 OOM 循环。我用单飞 L1 + Pub/Sub 令牌驱逐把 Redis EXISTS 压低 99.88%，又把 Nginx epoll 和异步审计拉满，最终全站 55 个服务端接口 P50 中位数落到 5.5 ms。"
+    },
+    {
+      kicker: "底层协议偏好",
+      title: "为什么不直接调黑盒商业库？",
+      body: "写 PressFit-Master 和 SemiBond-MES 时，现成商业 SDK 往往能更快跑通 Demo，但我宁可花时间啃 SEMI E37 帧格式、RFC 1006 TPKT 和看门狗抢锁锯齿。只要亲手处理过一次 TCP 粘包/半包、把边缘 SQLite 断网补传从 DESC 僵尸积压改成严格 FIFO，排查现场问题时手里就真正有底。"
+    }
+  ],
+
+  interviewFaq: [
+    {
+      q: "螺蛳粉电商 OMS 项目里，你怎么保证多端售后与聚水潭云仓不出错？",
+      a: "从入口到跨系统设了三道防线：控制层用分组校验与 @RepeatSubmit 防住弱网/连点重复提交；业务层用状态机约束合法跃迁并配合 ReentrantLock 独占锁防止并发审核脏写；跨系统用 Dubbo RPC（RemoteWaterService）对接聚水潭云仓上传/更新，并通过 RocketMQ 异步消息保障最终一致，最后用 11 个 TestAfterSale* 测试类覆盖核心回归链路。"
+    },
+    {
+      q: "你为什么既做工业软件上位机，又做 Java 微服务和 AI 系统？",
+      a: "看似跨度大，底层逻辑其实相通：工业端边强调协议解析、有界缓冲、断网补传和实时性；云端微服务强调并发治理、缓存一致性和容灾降级。两头都亲手做过之后，我在设计全栈架构时会天然把「设备/端侧数据怎么不丢、云端怎么不被打穿、业务怎么对得上账」放在一起思考。"
+    },
+    {
+      q: "这 3 套线上系统和横向项目里，最真实的踩坑经历是什么？",
+      a: "印象最深的有三个：一是智问学伴压测时发现 Java 17 容器设低于 512m 内存上限会触发 cgroup OOM 死循环，引发微服务雪崩重连（调整配额并固化永久镜像后归零）；二是 PressFit-Master 早期断网补传按 DESC 取数导致网络抖动时老记录变成「僵尸积压」，改为严格 ORDER BY Id ASC FIFO 后彻底根治；三是 PressFit 50Hz 主采集与心跳抢 Socket 锁产生波形锯齿，通过 1.5s 流量静默避让看门狗解决。"
+    },
+    {
+      q: "怎么快速核验你确实能做出这些东西？",
+      a: "页面上的 3 套自研系统（SemiBond-MES、PressFit-Master、智问学伴）全部部署在真实公网地址并附带了实测可登录的最小权限测试账号，一键复制就能直接点进去看数字孪生曲线、协议抓包与 AI 导学流程；代码全部开源在 GitHub（github.com/Hyiii123）。导师横向 OMS 项目因涉及企业私有代码不对外公开，本页仅脱敏展示我负责模块的技术方案。"
     }
   ],
 
   timeline: [
     {
       period: "2025.10 – 2025.12",
-      title: "企业级 OMS 后端实习研发",
-      place: "订单售后模块与聚水潭云仓对接",
-      desc: "首次在真实企业级微服务团队里承担售后核心接口、状态机与幂等保障、云仓 RPC 同步与 RocketMQ 最终一致，完成 11 个售后接口测试类回归。"
+      title: "导师横向课题 · 螺蛳粉电商数字化转型",
+      place: "OMS 订单售后中台与聚水潭云仓对接",
+      desc: "深入传统特色食品电商真实业务，负责售后核心接口、状态机与幂等防重、聚水潭 RPC 同步与 RocketMQ 最终一致，完成 11 个 TestAfterSale* 测试类基线回归。"
     },
     {
       period: "2026.09 – 2026.12",

@@ -1,6 +1,6 @@
-import { PROFILE } from "./data/profile.js?v=8";
-import { renderArchitectureSvg } from "./diagrams.js?v=8";
-import { mountTelemetryCanvas } from "./telemetry.js?v=8";
+import { PROFILE } from "./data/profile.js?v=9";
+import { renderArchitectureSvg } from "./diagrams.js?v=9";
+import { mountTelemetryCanvas } from "./telemetry.js?v=9";
 import {
   initOpticalTilt,
   initMagneticButtons,
@@ -8,7 +8,7 @@ import {
   initMetricCounters,
   initScrollReveals,
   initAmbientLight,
-} from "./motion.js?v=8";
+} from "./motion.js?v=9";
 
 let navPill = null;
 let consolePill = null;
@@ -196,14 +196,14 @@ function buildSandboxBar(project) {
 function renderHero() {
   document.getElementById("hero-headline").textContent = PROFILE.headline;
   document.getElementById("hero-lead").textContent = PROFILE.lead;
-  document.getElementById("hero-contact-btn").addEventListener("click", openContactDialog);
+  document.getElementById("hero-contact-btn")?.addEventListener("click", openContactDialog);
 
   const tabBar = document.getElementById("console-tabs");
   const shortNames = {
     "semibond-mes": "SemiBond",
     "pressfit-master": "PressFit",
     "zhiwen-xueban": "智问学伴",
-    "oms-aftersale": "OMS 售后",
+    "oms-aftersale": "螺蛳粉 OMS",
   };
 
   const tabs = PROFILE.projects.map((p) =>
@@ -308,6 +308,36 @@ const HSMS_SEGMENTS = [
   { bytes: "4 Bytes", name: "SystemBytes", desc: "全双工并发事务配对键。通过 ConcurrentDictionary<uint, TaskCompletionSource> 在主动推送流中精准匹配对应应答。" },
   { bytes: "N Bytes", name: "SECS-II Body", desc: "从 ArrayPool<byte>.Shared 租借缓冲承载递归编码数据项，内置 MaxDepth=32 防止畸形帧爆栈，finally 立即归还消除 GC。" },
 ];
+
+function renderStories() {
+  const elGrid = document.getElementById("stories-grid");
+  if (!elGrid || !PROFILE.stories?.length) return;
+  elGrid.replaceChildren(
+    ...PROFILE.stories.map((s) =>
+      el("article", { class: "story-card reveal" }, [
+        el("span", { class: "story-kicker", text: s.kicker }),
+        el("h3", { text: s.title }),
+        el("p", { text: s.body }),
+      ])
+    )
+  );
+}
+
+function renderFaq() {
+  const list = document.getElementById("faq-list");
+  if (!list || !PROFILE.interviewFaq?.length) return;
+  list.replaceChildren(
+    ...PROFILE.interviewFaq.map((f, idx) =>
+      el("details", { class: "faq-item", open: idx === 0 ? "" : null }, [
+        el("summary", {}, [
+          el("span", { text: f.q }),
+          el("span", { class: "faq-plus", "aria-hidden": "true", text: "+" }),
+        ]),
+        el("div", { class: "faq-body", text: f.a }),
+      ])
+    )
+  );
+}
 
 function renderAboutBento() {
   document.getElementById("about-prose").replaceChildren(
@@ -694,9 +724,10 @@ function initCommandPalette() {
       keys: `架构 蓝图 细解 ${p.name}`.toLowerCase(),
       run: () => openProjectDialog(p),
     })),
-    { title: "跳转到「我是如何做工程的」", tag: "Bento", keys: "关于 背景 hsms 字节 软著", run: () => document.getElementById("about").scrollIntoView({ behavior: "smooth" }) },
-    { title: "跳转到「研发轨迹」", tag: "时间轴", keys: "经历 轨迹 实习 2025 2026", run: () => document.getElementById("journey").scrollIntoView({ behavior: "smooth" }) },
-    { title: "跳转到「技术全景」", tag: "栈", keys: "技术栈 能力 java .net ai", run: () => document.getElementById("capabilities").scrollIntoView({ behavior: "smooth" }) },
+    { title: "跳转到「三个让我真正变强的瞬间」", tag: "手记", keys: "手记 踩坑 螺蛳粉 oom 故事", run: () => document.getElementById("stories").scrollIntoView({ behavior: "smooth" }) },
+    { title: "跳转到「深入了解我的工程方式」", tag: "Bento", keys: "关于 背景 hsms 字节 软著", run: () => document.getElementById("about").scrollIntoView({ behavior: "smooth" }) },
+    { title: "跳转到「成长轨迹」", tag: "时间轴", keys: "经历 轨迹 横向 螺蛳粉 2025 2026", run: () => document.getElementById("journey").scrollIntoView({ behavior: "smooth" }) },
+    { title: "跳转到「面试官高频问题」", tag: "Q&A", keys: "面试 faq 问答 为什么 踩坑", run: () => document.getElementById("faq").scrollIntoView({ behavior: "smooth" }) },
     { title: "打开联系方式与全部测试账号", tag: "账号", keys: "联系 邮箱 github 演示 账号 密码 登录 demo", run: openContactDialog },
     { title: "切换深色 / 浅色主题", tag: "外观", keys: "主题 深色 浅色 dark light", run: () => document.getElementById("theme-toggle").click() },
   ];
@@ -812,7 +843,7 @@ function initScrollSpy() {
     },
     { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
   );
-  ["work", "about", "journey", "capabilities"].forEach((id) => {
+  ["work", "stories", "about", "journey"].forEach((id) => {
     const sec = document.getElementById(id);
     if (sec) io.observe(sec);
   });
@@ -824,9 +855,11 @@ renderHero();
 renderProof();
 renderFilterBar();
 renderShowcase();
+renderStories();
 renderAboutBento();
 renderJourney();
 renderCapabilities();
+renderFaq();
 renderFooter();
 wireDialog(document.getElementById("project-dialog"), document.getElementById("close-project-dialog"));
 wireDialog(document.getElementById("contact-dialog"), document.getElementById("close-contact-dialog"));
