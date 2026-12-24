@@ -7,21 +7,40 @@
  * 遵循 WCAG 2.2.2：支持播放/暂停与 prefers-reduced-motion 静态呈现
  */
 
-function readPalette(el) {
-  const s = getComputedStyle(el);
+function readPalette() {
+  const isLight =
+    document.querySelector('meta[name="color-scheme"]')?.content === "light";
+  const fontMono = '"JetBrains Mono", "Cascadia Mono", "SFMono-Regular", "Consolas", ui-monospace, monospace';
+  const fontSans = '"PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif';
+  if (isLight) {
+    return {
+      bg: "#FAFBFD",
+      grid: "rgba(18, 74, 176, 0.08)",
+      ink: "#0C1524",
+      muted: "#44546B",
+      soft: "#5E6E84",
+      accent: "#124AB0",
+      accentFill: "rgba(18, 74, 176, 0.12)",
+      signal: "#0B7E58",
+      warn: "#C27803",
+      before: "rgba(94, 110, 132, 0.45)",
+      mono: fontMono,
+      sans: fontSans,
+    };
+  }
   return {
-    bg: s.getPropertyValue("--canvas-bg").trim() || "#0B1220",
-    grid: s.getPropertyValue("--canvas-grid").trim() || "rgba(148,175,214,0.08)",
-    ink: s.getPropertyValue("--ink").trim() || "#F2F6FC",
-    muted: s.getPropertyValue("--ink-muted").trim() || "#97A9C2",
-    soft: s.getPropertyValue("--ink-soft").trim() || "#6E829E",
-    accent: s.getPropertyValue("--accent").trim() || "#5AA8FF",
-    accentFill: s.getPropertyValue("--canvas-band").trim() || "rgba(90,168,255,0.12)",
-    signal: s.getPropertyValue("--signal").trim() || "#36D399",
-    warn: s.getPropertyValue("--canvas-warn").trim() || "#F59E0B",
-    before: s.getPropertyValue("--canvas-before").trim() || "rgba(151,169,194,0.45)",
-    mono: s.getPropertyValue("--font-mono").trim() || "ui-monospace, monospace",
-    sans: s.getPropertyValue("--font-sans").trim() || "system-ui, sans-serif",
+    bg: "#0A1220",
+    grid: "rgba(148, 182, 232, 0.09)",
+    ink: "#F1F5FC",
+    muted: "#9CB0CB",
+    soft: "#768AA6",
+    accent: "#5AA8FF",
+    accentFill: "rgba(90, 168, 255, 0.15)",
+    signal: "#36D399",
+    warn: "#F5B041",
+    before: "rgba(148, 168, 196, 0.40)",
+    mono: fontMono,
+    sans: fontSans,
   };
 }
 

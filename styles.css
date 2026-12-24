@@ -366,11 +366,12 @@ kbd {
 
 .hero-title {
   margin: 22px 0 0;
-  font-size: clamp(2.25rem, 4.6vw, 3.85rem);
+  font-size: clamp(2.1rem, 4.1vw, 3.45rem);
   font-weight: 760;
-  line-height: 1.09;
-  letter-spacing: -0.035em;
+  line-height: 1.14;
+  letter-spacing: -0.03em;
   color: var(--ink);
+  max-inline-size: 9.2em;
   text-wrap: balance;
 }
 
